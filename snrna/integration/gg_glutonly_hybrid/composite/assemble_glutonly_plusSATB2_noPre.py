@@ -18,11 +18,13 @@ run); per explicit request, ka=20 (not the ka=50 used as the headline example
 elsewhere in this analysis) is the fixed k.anchor for this composite's CCA input.
 k.filter=200 is nominal only under SCT (Seurat forces it to NA internally).
 
-Orthologs for GSI and CCA are the same RBH 1:1 set (reciprocal best blastp hits);
-SAMap uses its own BLAST-graph homology from the same reciprocal blastp.
+Orthologs for GSI and RPCA are the OMA standalone 1:1 set; SAMap uses its own
+BLASTP homology graph.
 
-All three inputs are SCT-normalized: GSI and RPCA on SCT data, SAMap on SCT input
-with its own normalization disabled (samap/run_samap_sct.py).
+Normalization: each method with its own recommended preprocessing, the same rule as the
+all-cell composites -- GSI on library-size-normalized counts (run_gsi.py, Zaremba et al.),
+RPCA label transfer with SCTransform (Seurat's recommended integration workflow), SAMap
+with its built-in SAM preprocessing (samap/results/plusSATB2_noPre).
 """
 import sys
 from pathlib import Path
@@ -37,16 +39,17 @@ from position_palette import EXCLUDED_CLUSTERS, song_group
 GG_HYBRID = INTEGRATION_DIR / "gg_glutonly_hybrid"
 GSI_DIR = GG_HYBRID / "gsi" / "results"
 RPCA_DIR = GG_HYBRID / "rpca" / "results" / "cca"
-# SCT-input SAMap (run_samap_sct_plusSATB2_noPre.sbatch), matching the SCT-normalized
-# GSI and RPCA inputs. results/plusSATB2_noPre is the earlier log-norm SAMap run.
-SAMAP_DIR = GG_HYBRID / "samap" / "results" / "SCT_plusSATB2_noPre"
+# SAMap with its own SAM preprocessing (run_samap_plusSATB2_noPre.sbatch). The SCT-input
+# run (results/SCT_plusSATB2_noPre, SAM normalization disabled) is no longer used.
+SAMAP_DIR = GG_HYBRID / "samap" / "results" / "plusSATB2_noPre"
 COMPOSITE_OUT = GG_HYBRID / "composite" / "results"
 
 TAG = "gg_glutonly_hybrid_plusSATB2_noPre"
 KA, KF, DIMS = 20, 200, 40
 
-gsi = pd.read_csv(GSI_DIR / "gsi_corr_gg_glutonly_hybrid_plusSATB2_noPre_SCT.csv",
-                  index_col=0)
+# library-size-normalized GSI (run_gsi.py); finch labels still carry the pre-rename name
+gsi = pd.read_csv(GSI_DIR / "gsi_corr_gg_glutonly_hybrid_plusSATB2_noPre_log.csv",
+                  index_col=0).rename(index={"Glut-DACH2-HVCra-Pre": "Glut-DACH2-HVCra-Int"})
 
 sam = pd.read_csv(SAMAP_DIR / "samap_mapping_table.csv", index_col=0)
 sam = sam.loc[[i for i in sam.index if str(i).startswith("bf_")],

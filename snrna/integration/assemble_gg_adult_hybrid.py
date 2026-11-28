@@ -25,13 +25,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--no-saturn", action="store_true",
                 help="GSI + SAMap + CCA only (equal weights), matching the glut-only composite; "
                      "writes to results/gg_adult_hybrid_noSATURN instead of results/gg_adult_hybrid")
-ap.add_argument("--norm", choices=["sct", "log"], default="sct",
-                help="sct (default): GSI on SCTransform-corrected counts, SCT label transfer and "
-                     "SAMap on SCT counts (run_allcell_sct.sh), matching the glut-only integration; "
-                     "log: the earlier library-size/log-normalized inputs, written to <tag>_lognorm")
+ap.add_argument("--norm", choices=["native", "sct", "log"], default="native",
+                help="native (default): each method with its own recommended normalization -- GSI on "
+                     "library-size-normalized counts (Zaremba et al.), Seurat label transfer with "
+                     "SCTransform, SAMap with its built-in preprocessing; same rule as the glut-only "
+                     "integration. sct: SCT for all three (run_allcell_sct.sh), written to <tag>_sct. "
+                     "log: library-size/log normalization for all three, written to <tag>_lognorm")
 ARGS = ap.parse_args()
-OUT_TAG = ("gg_adult_hybrid_noSATURN" if ARGS.no_saturn else "gg_adult_hybrid") + ("_lognorm" if ARGS.norm == "log" else "")
-SCT = ARGS.norm == "sct"
+OUT_TAG = ("gg_adult_hybrid_noSATURN" if ARGS.no_saturn else "gg_adult_hybrid") + {"native": "", "sct": "_sct", "log": "_lognorm"}[ARGS.norm]
+SCT = ARGS.norm == "sct"                          # GSI and SAMap on SCT counts
+CCA_NORM = "log" if ARGS.norm == "log" else "SCT"  # label transfer: SCT unless --norm log
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, "/private/groups/colquittlab/finch-integration-toolkit")
@@ -51,7 +54,7 @@ sam = sam.loc[[i for i in sam.index if str(i).startswith("bf_")],
               [c for c in sam.columns if str(c).startswith("gg_")]]
 sam.index = [i[3:] for i in sam.index]; sam.columns = [c[3:] for c in sam.columns]
 sat = pd.read_csv(GGA / "transfer_matrix.csv", index_col=0)
-cca = pd.read_csv(RPCA / "results" / "cca" / f"gg_adult_hybrid_cca_{'SCT' if SCT else 'log'}_finch_from_mouse_ka5_kfNA_d30_matrix.csv", index_col=0)
+cca = pd.read_csv(RPCA / "results" / "cca" / f"gg_adult_hybrid_cca_{CCA_NORM}_finch_from_mouse_ka5_kfNA_d30_matrix.csv", index_col=0)
 
 mats = {"gsi": gsi, "samap": sam, "saturn": sat, "cca": cca}
 if ARGS.no_saturn:
