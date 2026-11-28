@@ -40,7 +40,10 @@ M[a,b] = frac[a,b] * mean_score[a,b]
 ```
 
 `frac` = the share of cluster *a*'s cells whose `predicted.id` is *b*; `mean_score` = the
-mean of `prediction.score.b` over cluster *a*'s cells. A label that is never the argmax
+mean of `prediction.score.b` over the cells of *a* assigned to *b*. So
+`M[a,b] = sum(prediction.score.b over cells assigned to b) / n_cells(a)`, and `frac` enters
+once (averaging over all of *a*'s cells instead would make `M` scale roughly as `frac^2`).
+A label that is never the argmax
 contributes 0 however much soft probability it carried, which is why these matrices are
 sparse and their rows sum to less than 1.
 
@@ -54,12 +57,11 @@ S[i,j] = sqrt( fwd[i,j] * rev[j,i] )
 A pairing scores high only if the song type votes for the non-song type **and** that
 non-song type's own cells vote back.
 
-**One ambiguity, flagged rather than hidden.** The toolkit that generates the cross-species
-matrices (`finch-integration-toolkit`, on the cluster and not in this repo) is the authority
-on whether `mean_score` is taken over all of cluster *a*'s cells or only over those assigned
-to *b*. Only the docstring's `frac*mean_score` is available here, and both readings fit the
-matrices' row sums and sparsity. This notebook uses the mean over **all** of the cluster's
-cells; `mean_over_assigned_only` below switches it.
+**Which cells `mean_score` averages over.** Assigned cells only, as in Zaremba et al. 2025
+(gitlab.com/kaessmannlab/amniote-pallium, `species_comparison/GSI_cor_CCA_lbl_transfer/*`:
+`group_by(cluster, predicted.id) %>% mutate(mean_pred_score = mean(prediction.score.max))`)
+and in the cross-species matrices (`finch-integration-toolkit/R/cca_transfer.R`).
+`mean_over_assigned_only = FALSE` reproduces the earlier all-cells version.
 
 **ARCO is degenerate for this score.** Its only song type is `Glut-CACNA1H-RA`, so the
 reverse direction has a single reference label, every non-song cell is forced to vote for
@@ -94,7 +96,7 @@ norm_method = "SCT"
 k_weight    = 50
 
 ## See the note above: which cells the mean prediction score is taken over.
-mean_over_assigned_only = FALSE
+mean_over_assigned_only = TRUE
 
 song_pattern = "HVC|LMAN|-RA$"
 
@@ -155,8 +157,8 @@ transfer_matrix = function(ref, query, features, reduction, k_anchor, query_labe
                  names_to = "ref_type", values_to = "score")
 
   ## frac: share of the query cluster assigned to this reference label
-  ## mean_score: mean prediction score for that label, over all of the query
-  ## cluster's cells (or only the assigned ones -- see mean_over_assigned_only)
+  ## mean_score: mean prediction score for that label over the query cluster's cells
+  ## assigned to it (Zaremba et al.); over all of its cells if mean_over_assigned_only = FALSE
   tab = long %>%
     group_by(query_type, ref_type) %>%
     summarise(frac = mean(predicted == ref_type),
