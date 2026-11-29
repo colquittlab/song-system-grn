@@ -122,10 +122,7 @@ panel_plot <- function(met, pr, show_title, show_ylab) {
   b <- bars %>% filter(metric == met, pair == pr)
   pt <- pts %>% filter(metric == met, pair == pr)
   bk <- brk %>% filter(metric == met, pair == pr)
-  g <- ggplot()
-  if (met == "confidence")
-    g <- g + geom_hline(aes(yintercept = 0.5), colour = FIG_INK_MUTED, linewidth = 0.3, linetype = "22")
-  g <- g +
+  g <- ggplot() +
     geom_col(data = b, aes(x, stat, fill = cls), width = 0.62, alpha = 0.28) +
     geom_segment(data = b, aes(x = x - 0.31, xend = x + 0.31, y = stat, yend = stat, colour = cls), linewidth = 1.1) +
     geom_point(data = pt, aes(xp, yp, fill = cls), shape = 21, size = 1.1, colour = "white", stroke = 0.25) +
@@ -161,7 +158,6 @@ p <- (panel_plot("confidence", PAIRS[[CHICKEN]], TRUE, TRUE) +
     ## caption overran the right edge.
     caption = paste0("Points: finch clusters\n(non-neuronal n=", ns$n[1], ", GABA n=", ns$n[2], ", Glut n=", ns$n[3], ").\n",
                      "Bars: class median (top)\nor mean (bottom).\n",
-                     "Dashed: high-confidence\ntier (0.5).\n",
                      "Brackets: one-sided\nMann-Whitney U,\nleft > right, p shown."),
     theme = theme(plot.caption = element_text(colour = FIG_INK_MUTED, size = 6.5 - 2.4, hjust = 0,
                                               family = FIG_FONT)))
