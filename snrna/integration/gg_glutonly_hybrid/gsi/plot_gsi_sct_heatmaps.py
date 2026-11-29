@@ -50,6 +50,9 @@ TESTS = [
     ("noMeso", "gsi_corr_gg_glutonly_hybrid_noMeso_SCT.csv", "chicken Ex_SATB2*/Ex_KIAA1217* mesopallial types removed"),
     ("plusSATB2_noPre", "gsi_corr_gg_glutonly_hybrid_plusSATB2_noPre_SCT.csv",
      "Glut-SATB2-1 added back to the finch subset; chicken Ex_Pre_KCNH7/Ex_Pre_SATB2 removed"),
+    # library-size-normalized GSI (run_gsi.py) -- the version used by the composite and figure
+    ("plusSATB2_noPre_log", "gsi_corr_gg_glutonly_hybrid_plusSATB2_noPre_log.csv",
+     "plusSATB2_noPre, library-size-normalized counts (composite/figure input)"),
 ]
 
 BASE_ROW_ORDER = [
@@ -78,7 +81,7 @@ def row_color(c):
 def main():
     mats = {}
     for tag, fname, _ in TESTS:
-        C = pd.read_csv(R / fname, index_col=0)
+        C = pd.read_csv(R / fname, index_col=0).rename(index={"Glut-DACH2-HVCra-Pre": "Glut-DACH2-HVCra-Int"})
         C = C.drop(index=[c for c in EXCLUDED_CLUSTERS if c in C.index])
         mats[tag] = C
     vmax = max(C.values.max() for C in mats.values())
@@ -158,10 +161,10 @@ def main():
         fig.legend(handles=handles, loc="center left", bbox_to_anchor=(bar_right_frac + 0.22, heat_mid_frac),
                   ncol=1, frameon=False, fontsize=6.5, title="row label colour", title_fontsize=7)
 
-        fig.suptitle("Chicken x finch GSI-SCT correlation matrix\n"
+        fig.suptitle(f"Chicken x finch GSI{'-SCT' if '_SCT' in fname else ''} correlation matrix\n"
                     f"{title_suffix}",
                     fontsize=8)
-        stub = f"gsi_sct_heatmap_{tag}"
+        stub = f"gsi_sct_heatmap_{tag}" if "_SCT" in fname else f"gsi_heatmap_{tag}"
         for ext in ("pdf", "png"):
             fig.savefig(OUT / f"{stub}.{ext}", dpi=220)
         plt.close(fig)
