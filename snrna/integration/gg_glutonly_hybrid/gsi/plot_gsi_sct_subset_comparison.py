@@ -32,7 +32,8 @@ import numpy as np
 import seaborn as sns
 
 import sys
-sys.path.insert(0, "/private/groups/colquittlab/song-system-grn/snrna/integration")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
 from position_palette import (POSITION_COLORS, POSITION_LABELS, POSITION_ORDER, CLUSTER_POSITION,
                               EXCLUDED_CLUSTERS)
 
@@ -41,7 +42,7 @@ plt.rcParams.update({"font.family": "Arial", "pdf.fonttype": 42, "ps.fonttype": 
 LILAC = "#cab2d6"
 SATB2_CLUSTER = "Glut-SATB2-1"
 
-R = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/gsi/results")
+R = INTEGRATION_DIR / "gg_glutonly_hybrid/gsi/results"
 OUT = R
 
 TESTS = [

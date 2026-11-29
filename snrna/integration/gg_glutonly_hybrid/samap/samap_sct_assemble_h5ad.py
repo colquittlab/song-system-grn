@@ -9,9 +9,13 @@ from pathlib import Path
 import anndata as ad
 import pandas as pd
 import scipy.io as sio
+import sys
 
-IN = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/samap/data")
-GLUTONLY = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
+
+IN = INTEGRATION_DIR / "gg_glutonly_hybrid/samap/data"
+GLUTONLY = INTEGRATION_DIR / "datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data"
 
 SUBSETS = {
     "base": [("finch", "bf_adult_glut_hybrid.h5ad"), ("chicken", "gg_adult_ex.h5ad")],
