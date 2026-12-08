@@ -1,0 +1,16 @@
+gene,log2FC,padj,n_fg,n_bg,module
+IFNAR1,0.279,0.738,7,15,receptor
+IFNAR2,-0.754,0.376,7,15,receptor
+IFNGR1,1.115,0.0364,7,15,receptor
+IL6ST,0.239,0.785,7,15,receptor
+CNTFR,0.148,0.638,7,15,receptor
+JAK1,-0.493,0.181,7,15,kinase
+JAK2,-0.164,0.845,7,15,kinase
+TYK2,-0.594,0.734,7,15,kinase
+STAT1,0.643,0.0523,7,15,STAT
+STAT3,1.416,0.193,7,15,STAT
+IRF7,0.47,0.879,7,15,target
+IFI35,-0.707,0.372,7,15,target
+IFIH1,-2.076,0.00423,7,15,target
+PIAS1,0.333,0.51,7,15,feedback
+PTPN2,0.102,0.855,7,15,feedback
