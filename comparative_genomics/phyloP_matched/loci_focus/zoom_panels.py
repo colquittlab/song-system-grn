@@ -9,8 +9,10 @@ RA, C1H-1, PVALB-1, LGE-1 on a shared fixed axis (0-ACC_MAX, default 30) and per
 all 363, -4..6), each drawn as the mean per display bin.
 Motifs: every regulator hit in the element from the curated-lobe scan (results/mafb_domain/element_motif_gain.tsv: the
 12 SCENIC+ regulators, ARE-full, JASPAR AR) plus ARE-half (element_ar_sites.tsv, FIMO p < 1e-4); overlapping hits with
-the same label are listed once. AR motifs (AREf, AREh, AR) are red; a hit with an oscine gain (oscine minus outgroup
-presence >= 0.5, coverage floor met) is bold; hits in BOX are boxed.
+the same label are listed once. All androgen-receptor matrices (ARE-full, ARE-half, JASPAR / SCENIC+ AR) are labelled "AR"
+and overlapping AR hits listed once; a MAF hit (the SCENIC+ MAF matrix is a JUN / AP-1 motif) overlapping a FOSL2 hit is
+listed as FOSL2. Bold: the site's gain is placed on the oscine stem or the near-stem backbone (tiers363; coverage floor met);
+red: bold and its factor a MAFB input in C1H-RA (RA_INPUTS). Hits in BOX are boxed.
 
     python zoom_panels.py                       # ZOOMS below -> results/ucsc/zoom_panels.{pdf,svg,png}
 Overlapping hits of the AR matrices (ARE-full, ARE-half, JASPAR / SCENIC+ AR) are listed once.
@@ -34,14 +36,18 @@ PHY = [(f"{BASE}/comparative/subtree222_perbase_lsd2.bw", "#3f6b45", "#9a7b24", 
 ACC_MAX = float(os.environ.get("ACC_MAX", "30"))
 CHROM = "chr20"
 # (label, [elements highlighted]); the window is the elements' span +/- FLANK
-ZOOMS = [("1", ["RA:chr20:12714605-12715179"]),          # RA, oscine class; RA log2FC 3.5
-         ("2", ["both:chr20:12732176-12733103"]),
-         ("3", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),
+ZOOMS = [("1", ["both:chr20:12732176-12733103"]),        # shared; NFIA stem gain
+         ("2", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),  # site of panel G
+         ("3", ["RA:chr20:13145504-13146244"]),          # RA; FOSL2 / AP-1 near-stem gain and NFIA (alignments: figure6 panel_G_fosl2_nfia)
          ("4", ["G4:chr20:13280622-13281104"])]          # PVALB-1, strong avian (+5.17)
-BOX = {12946573}                                        # motif hits (0-based start) boxed: the site shown in the alignment panel
+BOX = set()                                             # motif hits (0-based start) to box, e.g. {12946573} for the panel G site
 FLANK = int(os.environ.get("FLANK", "400"))
-LAB = {"full": "AREf", "half": "AREh", "jaspar": "AR", "AR": "AR"}
-ARSET = {"AREf", "AREh", "AR"}
+LAB = {"full": "AR", "half": "AR", "jaspar": "AR", "AR": "AR"}      # every androgen-receptor matrix under one label
+ARSET = {"AR"}
+# MAFB inputs predicted in C1H-RA (SCENIC+ RA eRegulons; STAT1 and KLF15 left out, as in Fig. 6B): their gained sites are red
+RA_INPUTS = {"AR", "KLF12", "NFIA", "LIN28B", "FOSL2"}
+STEM_TIERS = {"stem", "near-stem"}                  # bold: gain placed on the oscine stem or the near-stem backbone
+AP1_MERGE = {"FOSL2", "MAF"}                        # SCENIC+ MAF matrix is a JUN (AP-1) motif: listed under an overlapping FOSL2 hit
 # regulators not drawn: STAT1 is a MAFB input only through a composite AP-1/STAT1 motif (stat1_composite_check.py; dropped from Fig. 6B)
 DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
 RED, INK, INK3, BAND = "#d7191c", "#171b22", "#6b7380", "#e6e6e6"
@@ -52,28 +58,28 @@ NBIN = 500
 
 
 def motifs(elements):
-    """-> {element: [(label, start, red, bold)]} sorted by position, same-label overlaps merged"""
+    """-> {element: [(label, start, red, bold)]} sorted by position. Overlapping hits of one family are listed once: all
+    androgen-receptor matrices as AR, and the SCENIC+ MAF matrix (a JUN / AP-1 motif) under an overlapping FOSL2 hit.
+    bold: the site's gain is placed on the oscine stem or the near-stem backbone (tiers363); red: bold and an RA input."""
     g = pd.read_csv(f"{R}/mafb_domain/element_motif_gain.tsv", sep="\t")
     h = pd.read_csv(f"{R}/mafb_domain/element_ar_sites.tsv", sep="\t")
     h = h[h.motif == "half"]
+    fam = lambda l: "AR" if l in ARSET else "AP1" if l in AP1_MERGE else l
     out = {}
     for el in elements:
-        rows = [(LAB.get(r.motif, r.motif), r.start, r.end, bool(r.floor_ok and r.gain >= .5))
+        rows = [(LAB.get(r.motif, r.motif), r.start, r.end, bool(r.floor_ok and r.tier in STEM_TIERS))
                 for r in g[(g.element == el) & ~g.motif.isin(DROP_TF)].itertuples()]
-        rows += [("AREh", r.start, r.end, False) for r in h[h.element == el].itertuples()]
+        rows += [("AR", r.start, r.end, False) for r in h[h.element == el].itertuples()]   # ARE-half (FIMO; not placed)
         rows.sort(key=lambda x: (x[1], x[0]))
         keep = []
-        for lab, s, e, b in rows:                     # overlapping hits of one label, or of any AR matrices, listed once
-            fam = lambda l: "AR" if l in ARSET else l
+        for lab, s, e, b in rows:
             dup = next((k for k in keep if fam(k[0]) == fam(lab) and s < k[2] and e > k[1]), None)
-            if dup:
-                # the label kept: the gained hit's, else ARE-full > AR > ARE-half
-                pick = (dup[0] if dup[3] and not b else lab if b and not dup[3]
-                        else min(dup[0], lab, key=["AREf", "AR", "AREh"].index) if fam(lab) == "AR" else lab)
+            if dup:                                    # one entry per overlapping family; FOSL2 named over MAF
+                pick = "FOSL2" if "FOSL2" in (dup[0], lab) else dup[0]
                 keep[keep.index(dup)] = (pick, min(dup[1], s), max(dup[2], e), dup[3] or b)
             else:
                 keep.append((lab, s, e, b))
-        out[el] = [(lab, s, lab in ARSET, b) for lab, s, e, b in keep]
+        out[el] = [(lab, s, b and lab in RA_INPUTS, b) for lab, s, e, b in keep]   # red: a stem-gained site of an RA input
     return out
 
 
@@ -135,23 +141,16 @@ def main():
                 ax.stairs(np.maximum(v, 0), xs, fill=True, color=cp, lw=0, zorder=2)
                 ax.stairs(np.minimum(v, 0), xs, fill=True, color=cn, lw=0, zorder=2)
                 ax.set_ylim(lo, hi); ax.axhline(0, color="#9aa0a6", lw=.3, zorder=1)
-            else:                                     # motif grid under each element, placed left to right without overlap
+            else:                                     # motif grid under each element, centred under its band
                 ax.set_ylim(0, 1)
                 bx = ax.get_position(); px_per_bp = pw / (b - a)
-                placed_right = -1e9
-                for (s, e), el in zip(spans, els):
+                for (s, e), el in zip(spans, els):           # each grid centred under its band (kept inside the panel)
                     ms = M[el]
                     if not ms: continue
                     ncol, nr = shape(len(ms))
                     wbp = ncol * COL_IN / px_per_bp
-                    left = max((s + e) / 2 - wbp / 2, placed_right, a)
-                    left = min(left, b - wbp)
-                    placed_right = left + wbp
-                    lead = LEAD_PT / 72 / h_grid             # room above the rows for a leader line
-                    gc = left + wbp / 2
-                    if abs(gc - (s + e) / 2) > max((e - s) / 2, .25 * COL_IN / px_per_bp):   # grid moved off its band
-                        ax.plot([(s + e) / 2, (s + e) / 2, gc], [1, 1 - lead * .45, 1 - lead * .45], color=INK3, lw=.35,
-                                zorder=3, solid_joinstyle="miter")
+                    left = min(max((s + e) / 2 - wbp / 2, a), b - wbp)
+                    lead = LEAD_PT / 72 / h_grid             # small top margin above the rows
                     for k, (name, pos, red, bold) in enumerate(ms):
                         c, r = divmod(k, nr)
                         ax.text(left + (c + .5) * COL_IN / px_per_bp, 1 - lead - (r + .5) * ROW_PT / 72 / h_grid, name,
@@ -177,9 +176,9 @@ def main():
                 for v_, va in ((hi, "top"), (lo, "bottom")):
                     ax.text(-.015, (v_ - lo) / (hi - lo), f"{v_:g}", transform=ax.transAxes, ha="right", va=va,
                             fontsize=FS - .8, color=INK3)
-    fig.text(left_in / WIDTH_IN, .03 / H, "motif hits in each element, listed by position (not to scale); overlapping AR "
-             "hits listed once\nred: AR motifs (AREf ARE-full, AREh ARE-half, AR JASPAR / SCENIC+);  bold: site gained "
-             "in oscines (oscine minus outgroup presence ≥ 0.5)", fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
+    fig.text(left_in / WIDTH_IN, .03 / H, "motif hits in each element, listed by position (not to scale); AR: any androgen-receptor "
+             "matrix, overlapping hits listed once\nbold: site gained at or near the base of the oscine radiation;  "
+             "red: such a site of a MAFB input in C1H-RA", fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
     os.makedirs(f"{R}/ucsc", exist_ok=True)
     stem = f"{R}/ucsc/zoom_panels_pvalb1"                # PVALB-2 version: results/ucsc_pvalb2/zoom_panels
     for ext_ in ("pdf", "svg", "png"):
