@@ -307,14 +307,41 @@ def mark_zooms(t, marks, width_in, scalebar=None):
             ys = [float(v) for v in re.findall(r'<tspan[^>]*\sy="([-0-9.e]+)"', el)] or [0.0]
             rule.append(float(tr.group(4)) + float(tr.group(2)) * max(ys))
     top = max(rule) + .03 * per_in if rule else None
+    # the lowest point of the link arcs (curved, stroked paths): bars start just below them, numbers go under the bars
+    def ys(el):
+        tr = re.search(r'matrix\(([-0-9.e]+),0,0,([-0-9.e]+),([-0-9.e]+),([-0-9.e]+)\)', el)
+        a_, d_, e_, f_ = (float(v) for v in tr.groups()) if tr else (1, 1, 0, 0)
+        d = re.search(r'\sd="([^"]*)"', el).group(1); x = y = 0.0; out = []
+        for c, args in re.findall(r'([MmLlHhVvCcSsQqZz])([^MmLlHhVvCcSsQqZz]*)', d):
+            v = [float(q) for q in re.findall(r'[-+]?\d*\.?\d+(?:e[-+]?\d+)?', args)]
+            if c in "MmLl":
+                for i in range(0, len(v) - 1, 2):
+                    x, y = (v[i], v[i + 1]) if c.isupper() else (x + v[i], y + v[i + 1]); out.append(y)
+            elif c in "CcSsQq":
+                n = {"C": 6, "S": 4, "Q": 4}[c.upper()]
+                for i in range(0, len(v) - n + 1, n):
+                    seg = v[i:i + n]; ys_ = seg[1::2]
+                    pts = ys_ if c.isupper() else [y + q for q in ys_]
+                    out += pts; x, y = (seg[-2], pts[-1]) if c.isupper() else (x + seg[-2], pts[-1])
+            elif c in "Hh":
+                x = v[-1] if c == "H" else x + sum(v)
+            elif c in "Vv":
+                for q in v: y = q if c == "V" else y + q; out.append(y)
+        return [d_ * q + f_ for q in out]
+    arcs = [mm.group(0) for mm in re.finditer(r'<path\b[^>]*/>', t)
+            if re.search(r'\sd="[^"]*[Cc]', mm.group(0)) and not re.search(r'stroke:none', mm.group(0))
+            and re.search(r'stroke:#', mm.group(0))]
+    arc_bottom = max((max(ys(e_)) for e_ in arcs if ys(e_)), default=None)
     wmin = MARK_MIN_IN * per_in; add = []
     for lab, (x0, x1, y0, y1) in zip(labels, els):
-        if top is not None: y0 = top + .1 * per_in   # number first, then the bar
+        if arc_bottom is not None: y0 = arc_bottom + .012 * per_in          # bar under the peak-to-gene links
+        elif top is not None: y0 = top + .1 * per_in
         c = (x0 + x1) / 2; hw = max(x1 - x0, wmin) / 2
         bar = (f'<path style="fill:#c4c4c4;fill-opacity:1;stroke:none" '
                f'd="M {c - hw:.3f},{y0:.3f} H {c + hw:.3f} V {y1:.3f} H {c - hw:.3f} Z"/>')
         txt = (f'<text xml:space="preserve" style="font-size:{.085 * per_in:.3f}px;font-family:Helvetica;font-weight:bold;'
-               f'fill:#000000;text-anchor:middle" x="{c:.3f}" y="{y0 - .015 * per_in:.3f}">{lab}</text>')
+               f'fill:#000000;text-anchor:middle" x="{c:.3f}" '
+               f'y="{(y1 + .1 * per_in) if arc_bottom is not None else (y0 - .015 * per_in):.3f}">{lab}</text>')   # under the bar
         add.append((bar, txt))
     if scalebar and top is not None:                  # the ruler goes: every text and path above its labels' baseline
         def above(el):
