@@ -40,7 +40,7 @@ ZOOMS = [("1", ["both:chr20:12732176-12733103"]),        # shared; NFIA stem gai
          ("2", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),  # site of panel G
          ("3", ["RA:chr20:13145504-13146244"]),          # RA; FOSL2 / AP-1 near-stem gain and NFIA (alignments: figure6 panel_G_fosl2_nfia)
          ("4", ["G4:chr20:13280622-13281104"])]          # PVALB-1, strong avian (+5.17)
-BOX = {12946573}                                        # motif hits (0-based start) boxed: the site shown in the alignment panel
+BOX = set()                                             # motif hits (0-based start) to box, e.g. {12946573} for the panel G site
 FLANK = int(os.environ.get("FLANK", "400"))
 LAB = {"full": "AR", "half": "AR", "jaspar": "AR", "AR": "AR"}      # every androgen-receptor matrix under one label
 ARSET = {"AR"}
@@ -141,23 +141,16 @@ def main():
                 ax.stairs(np.maximum(v, 0), xs, fill=True, color=cp, lw=0, zorder=2)
                 ax.stairs(np.minimum(v, 0), xs, fill=True, color=cn, lw=0, zorder=2)
                 ax.set_ylim(lo, hi); ax.axhline(0, color="#9aa0a6", lw=.3, zorder=1)
-            else:                                     # motif grid under each element, placed left to right without overlap
+            else:                                     # motif grid under each element, centred under its band
                 ax.set_ylim(0, 1)
                 bx = ax.get_position(); px_per_bp = pw / (b - a)
-                placed_right = -1e9
-                for (s, e), el in zip(spans, els):
+                for (s, e), el in zip(spans, els):           # each grid centred under its band (kept inside the panel)
                     ms = M[el]
                     if not ms: continue
                     ncol, nr = shape(len(ms))
                     wbp = ncol * COL_IN / px_per_bp
-                    left = max((s + e) / 2 - wbp / 2, placed_right, a)
-                    left = min(left, b - wbp)
-                    placed_right = left + wbp
-                    lead = LEAD_PT / 72 / h_grid             # room above the rows for a leader line
-                    gc = left + wbp / 2
-                    if abs(gc - (s + e) / 2) > max((e - s) / 2, .25 * COL_IN / px_per_bp):   # grid moved off its band
-                        ax.plot([(s + e) / 2, (s + e) / 2, gc], [1, 1 - lead * .45, 1 - lead * .45], color=INK3, lw=.35,
-                                zorder=3, solid_joinstyle="miter")
+                    left = min(max((s + e) / 2 - wbp / 2, a), b - wbp)
+                    lead = LEAD_PT / 72 / h_grid             # small top margin above the rows
                     for k, (name, pos, red, bold) in enumerate(ms):
                         c, r = divmod(k, nr)
                         ax.text(left + (c + .5) * COL_IN / px_per_bp, 1 - lead - (r + .5) * ROW_PT / 72 / h_grid, name,
