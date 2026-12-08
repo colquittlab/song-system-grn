@@ -10,8 +10,9 @@ all 363, -4..6), each drawn as the mean per display bin.
 Motifs: every regulator hit in the element from the curated-lobe scan (results/mafb_domain/element_motif_gain.tsv: the
 12 SCENIC+ regulators, ARE-full, JASPAR AR) plus ARE-half (element_ar_sites.tsv, FIMO p < 1e-4); overlapping hits with
 the same label are listed once. All androgen-receptor matrices (ARE-full, ARE-half, JASPAR / SCENIC+ AR) are labelled "AR"
-and overlapping AR hits listed once. A hit with an oscine gain (oscine minus outgroup presence >= 0.5, coverage floor met) is
-bold, and red when its factor is a MAFB input in C1H-RA (RA_INPUTS); hits in BOX are boxed.
+and overlapping AR hits listed once; a MAF hit (the SCENIC+ MAF matrix is a JUN / AP-1 motif) overlapping a FOSL2 hit is
+listed as FOSL2. Bold: the site's gain is placed on the oscine stem or the near-stem backbone (tiers363; coverage floor met);
+red: bold and its factor a MAFB input in C1H-RA (RA_INPUTS). Hits in BOX are boxed.
 
     python zoom_panels.py                       # ZOOMS below -> results/ucsc/zoom_panels.{pdf,svg,png}
 Overlapping hits of the AR matrices (ARE-full, ARE-half, JASPAR / SCENIC+ AR) are listed once.
@@ -45,6 +46,8 @@ LAB = {"full": "AR", "half": "AR", "jaspar": "AR", "AR": "AR"}      # every andr
 ARSET = {"AR"}
 # MAFB inputs predicted in C1H-RA (SCENIC+ RA eRegulons; STAT1 and KLF15 left out, as in Fig. 6B): their gained sites are red
 RA_INPUTS = {"AR", "KLF12", "NFIA", "LIN28B", "FOSL2"}
+STEM_TIERS = {"stem", "near-stem"}                  # bold: gain placed on the oscine stem or the near-stem backbone
+AP1_MERGE = {"FOSL2", "MAF"}                        # SCENIC+ MAF matrix is a JUN (AP-1) motif: listed under an overlapping FOSL2 hit
 # regulators not drawn: STAT1 is a MAFB input only through a composite AP-1/STAT1 motif (stat1_composite_check.py; dropped from Fig. 6B)
 DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
 RED, INK, INK3, BAND = "#d7191c", "#171b22", "#6b7380", "#e6e6e6"
@@ -55,27 +58,28 @@ NBIN = 500
 
 
 def motifs(elements):
-    """-> {element: [(label, start, red, bold)]} sorted by position, same-label overlaps merged"""
+    """-> {element: [(label, start, red, bold)]} sorted by position. Overlapping hits of one family are listed once: all
+    androgen-receptor matrices as AR, and the SCENIC+ MAF matrix (a JUN / AP-1 motif) under an overlapping FOSL2 hit.
+    bold: the site's gain is placed on the oscine stem or the near-stem backbone (tiers363); red: bold and an RA input."""
     g = pd.read_csv(f"{R}/mafb_domain/element_motif_gain.tsv", sep="\t")
     h = pd.read_csv(f"{R}/mafb_domain/element_ar_sites.tsv", sep="\t")
     h = h[h.motif == "half"]
+    fam = lambda l: "AR" if l in ARSET else "AP1" if l in AP1_MERGE else l
     out = {}
     for el in elements:
-        rows = [(LAB.get(r.motif, r.motif), r.start, r.end, bool(r.floor_ok and r.gain >= .5))
+        rows = [(LAB.get(r.motif, r.motif), r.start, r.end, bool(r.floor_ok and r.tier in STEM_TIERS))
                 for r in g[(g.element == el) & ~g.motif.isin(DROP_TF)].itertuples()]
-        rows += [("AREh", r.start, r.end, False) for r in h[h.element == el].itertuples()]
+        rows += [("AR", r.start, r.end, False) for r in h[h.element == el].itertuples()]   # ARE-half (FIMO; not placed)
         rows.sort(key=lambda x: (x[1], x[0]))
         keep = []
-        for lab, s, e, b in rows:                     # overlapping hits of one label, or of any AR matrices, listed once
-            fam = lambda l: "AR" if l in ARSET else l
+        for lab, s, e, b in rows:
             dup = next((k for k in keep if fam(k[0]) == fam(lab) and s < k[2] and e > k[1]), None)
-            if dup:
-                # the label kept: the gained hit's, else ARE-full > AR > ARE-half
-                pick = lab                             # one label per family now (AR)
+            if dup:                                    # one entry per overlapping family; FOSL2 named over MAF
+                pick = "FOSL2" if "FOSL2" in (dup[0], lab) else dup[0]
                 keep[keep.index(dup)] = (pick, min(dup[1], s), max(dup[2], e), dup[3] or b)
             else:
                 keep.append((lab, s, e, b))
-        out[el] = [(lab, s, b and lab in RA_INPUTS, b) for lab, s, e, b in keep]   # red: a gained site of an RA input
+        out[el] = [(lab, s, b and lab in RA_INPUTS, b) for lab, s, e, b in keep]   # red: a stem-gained site of an RA input
     return out
 
 
@@ -180,8 +184,8 @@ def main():
                     ax.text(-.015, (v_ - lo) / (hi - lo), f"{v_:g}", transform=ax.transAxes, ha="right", va=va,
                             fontsize=FS - .8, color=INK3)
     fig.text(left_in / WIDTH_IN, .03 / H, "motif hits in each element, listed by position (not to scale); AR: any androgen-receptor "
-             "matrix, overlapping hits listed once\nbold: site gained in oscines (oscine minus outgroup presence ≥ 0.5);  "
-             "red: gained site of a MAFB input in C1H-RA", fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
+             "matrix, overlapping hits listed once\nbold: site gained at or near the base of the oscine radiation;  "
+             "red: such a site of a MAFB input in C1H-RA", fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
     os.makedirs(f"{R}/ucsc", exist_ok=True)
     stem = f"{R}/ucsc/zoom_panels_pvalb1"                # PVALB-2 version: results/ucsc_pvalb2/zoom_panels
     for ext_ in ("pdf", "svg", "png"):
