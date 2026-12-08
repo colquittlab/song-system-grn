@@ -22,13 +22,13 @@ import pandas as pd
 import seaborn as sns
 
 import sys
-sys.path.insert(0, "/private/groups/colquittlab/song-system-grn/snrna/integration")
-sys.path.insert(0, "/private/groups/colquittlab/finch-integration-toolkit")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
 from position_palette import POSITION_COLORS, POSITION_LABELS, POSITION_ORDER, CLUSTER_POSITION
 
 plt.rcParams.update({"font.family": "Arial", "pdf.fonttype": 42, "ps.fonttype": 42})
 KA = [2, 5, 10, 20, 30, 50, 75, 100]
-OUT = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid")
+OUT = INTEGRATION_DIR / "gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid"
 
 VARIANTS = [
     ("rpca_kfNA", "RPCA (hybrid labels), log-norm, k.filter=NA"),

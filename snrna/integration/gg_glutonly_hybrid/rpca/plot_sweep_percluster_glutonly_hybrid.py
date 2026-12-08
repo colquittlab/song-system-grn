@@ -22,15 +22,15 @@ import pandas as pd
 from scipy.stats import mannwhitneyu
 
 import sys
-sys.path.insert(0, "/private/groups/colquittlab/song-system-grn/snrna/integration")
-sys.path.insert(0, "/private/groups/colquittlab/finch-integration-toolkit")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
 from reciprocal_score import best_per_cluster
 
 plt.rcParams.update({"font.family": "Arial", "pdf.fonttype": 42, "ps.fonttype": 42})
 GROUP_COLORS = {"song": "#e34948", "non-song": "#2a78d6"}
 KA = [2, 5, 10, 20, 30, 50, 75, 100]
-R = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/rpca/results/cca")
-OUT = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid")
+R = INTEGRATION_DIR / "gg_glutonly_hybrid/rpca/results/cca"
+OUT = INTEGRATION_DIR / "gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid"
 OUT.mkdir(parents=True, exist_ok=True)
 
 SONG_CLUSTERS = {"Glut-DACH2-HVCra", "Glut-DACH2-HVCra-Int", "Glut-DACH2-HVCx",
