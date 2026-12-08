@@ -491,6 +491,13 @@ def main():
         g = gpath[-1]                                    # deepest gain on the path
         for node in (par[g]["name"], g):
             anc_rows.append((node, describe(node)))
+        if anc_rows[0][1] == anc_rows[1][1]:             # same tips name both: name the parent by a shown tip outside the child
+            out_ = [t for t in tips_pre if t in tipset_pre(anc_rows[0][0]) and t not in tipset_pre(g)]
+            # the lineage separating the two nodes may not be among the rows shown: then any genome of it
+            out_ = out_ or sorted(x for x in tipset_pre(anc_rows[0][0]) - tipset_pre(g) if x not in INTERNAL)
+            if out_:
+                ref_ = [t for t in tips_pre if t in tipset_pre(g)]
+                anc_rows[0] = (anc_rows[0][0], f"MRCA {genus(ref_[0])}–{genus(out_[0])}")
 
     # display columns -- each reference position once, from one block
     w0, w1 = st["s"] - a.flank, st["e"] + a.flank

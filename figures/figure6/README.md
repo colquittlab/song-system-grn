@@ -13,7 +13,8 @@ Paths and interpreters are in `common.sh`, which every panel script sources; eac
 | D | Avian and oscine phyloP of the DARs, by phyloP class | `panel_D_element_constraint_heatmap.sh` | `panel_D_element_constraint_heatmap.{pdf,png}` |
 | E | phyloP class composition of RA, PVALB-1 and shared DARs | `panel_E_constraint_class_bars.sh` | `panel_E_constraint_class_bars.{pdf,png}` |
 | F | Zoom-ins 1–4: accessibility, regulator motif hits, phyloP | `panel_F_element_zooms.sh` | `panel_F_element_zooms.{pdf,svg,png}` |
-| G | ARE-full site of element 3 across the 363-bird alignment | `panel_G_are_site_alignment.sh` | `panel_G_are_site_alignment.{pdf,svg,png}` |
+| G | ARE-full site of element 2 across the 363-bird alignment | `panel_G_are_site_alignment.sh` | `panel_G_are_site_alignment.{pdf,svg,png}` |
+| G (alt.) | FOSL2 / AP-1 and NFIA sites of element 3 (RA DAR chr20:13,145,504-13,146,244), same layout | `panel_G_fosl2_nfia_alignments.sh` | `panel_G_alt_{FOSL2,NFIA}_alignment.{pdf,svg,png}` |
 
 ## Running
 
@@ -60,7 +61,9 @@ Curation is in files next to the analysis code, read by `element_profiles.py`: `
   (`zoom_panels.windows()`) drawn as numbered grey bars.
 - **D, E.** Elements aligned in ≥ 80 % of oscine and non-oscine genomes over every 50-bp window (66 elements, 61 peaks). E: two-sided Fisher's exact
   tests on the full class composition, Holm-adjusted over the three pairs (RA vs PVALB-1 p = 0.00049, PVALB-1 vs shared 0.038, RA vs shared 0.21).
-- **F.** `zoom_panels.py`: zoom-ins and the boxed site are set in `ZOOMS` and `BOX` at the top of the script; flanks 400 bp (`FLANK`).
+- **F.** `zoom_panels.py`: zoom-ins and the boxed site are set in `ZOOMS` and `BOX` at the top of the script; flanks 400 bp (`FLANK`). Zoom-ins in
+  genome order: 1 shared (12.73 Mb; NFIA stem gain), 2 shared (12.95 Mb; the panel G site), 3 RA (13.15 Mb; FOSL2/AP-1 gain), 4 PVALB-1
+  (13.28 Mb). STAT1 hits are not listed (`DROP_TF`).
 - **G.** `plot_site_alignment.py --paper 143 --row-mm 2.18 --flank 8 --compact --show Ptilonorhynchus_violaceus=Climacteris_rufus`.
 
 ## Check against the figure files

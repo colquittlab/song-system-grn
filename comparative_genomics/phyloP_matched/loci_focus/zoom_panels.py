@@ -34,9 +34,9 @@ PHY = [(f"{BASE}/comparative/subtree222_perbase_lsd2.bw", "#3f6b45", "#9a7b24", 
 ACC_MAX = float(os.environ.get("ACC_MAX", "30"))
 CHROM = "chr20"
 # (label, [elements highlighted]); the window is the elements' span +/- FLANK
-ZOOMS = [("1", ["RA:chr20:12714605-12715179"]),          # RA, oscine class; RA log2FC 3.5
-         ("2", ["both:chr20:12732176-12733103"]),
-         ("3", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),
+ZOOMS = [("1", ["both:chr20:12732176-12733103"]),        # shared; NFIA stem gain
+         ("2", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),  # site of panel G
+         ("3", ["RA:chr20:13145504-13146244"]),          # RA; FOSL2 / AP-1 near-stem gain and NFIA (alignments: figure6 panel_G_fosl2_nfia)
          ("4", ["G4:chr20:13280622-13281104"])]          # PVALB-1, strong avian (+5.17)
 BOX = {12946573}                                        # motif hits (0-based start) boxed: the site shown in the alignment panel
 FLANK = int(os.environ.get("FLANK", "400"))
