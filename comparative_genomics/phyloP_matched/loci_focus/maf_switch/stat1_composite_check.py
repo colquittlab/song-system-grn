@@ -22,6 +22,9 @@ from recount_cov import PC, thresh
 R = "/private/warm-archive/colquittlab/assembly/cactus/avian363/phyloP_matched/loci_focus/results/mafb_domain"
 J = "/private/home/bcolquit/group/motifs/JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt"
 PICK = {"MA0137.4": "STAT1_GAS", "MA0478.2": "FOSL2", "MA0099.4": "FOS_JUN"}
+if os.environ.get("PICK"):                            # e.g. PICK=MA0742.2:KLF12_JASPAR (writes ..._<labels>.tsv)
+    PICK = dict(x.split(":") for x in os.environ["PICK"].split(","))
+TAG = "" if not os.environ.get("PICK") else "_" + "_".join(PICK.values())
 MAF = os.environ.get("LOBE_MAF", "data/lobes_gap_pvalb1.maf")
 
 
@@ -62,16 +65,17 @@ def main():
     d["gain"] = d.p_osc / d.n_osc.where(d.n_osc > 0) - d.p_out / d.n_out.where(d.n_out > 0)
     d["sn"] = d.floor_ok & d.tier.isin(["stem", "near-stem"])
     d.drop(columns=[c for c in cols if c.startswith(("g_", "bl_"))] + ["set", "parent"]).to_csv(
-        f"{R}/stat1_composite_check_sites.tsv", sep="\t", index=False, float_format="%.4g")
+        f"{R}/stat1_composite_check_sites{TAG}.tsv", sep="\t", index=False, float_format="%.4g")
     print(f"  thresholds: " + ", ".join(f"{k} {v:.2f}" for k, v in N.TH.items()))
     # (1) the composite "STAT1" sites with stem / near-stem gains in RA DARs
     g = pd.read_csv(f"{R}/element_motif_gain.tsv", sep="\t")
-    comp = g[g.floor_ok & (g.motif == "STAT1") & (g.cls == "RA") & g.tier.isin(["stem", "near-stem"])].sort_values("start")
-    print(f"\n  (1) composite 'STAT1' sites (tfdimers__MD00230) with a stem / near-stem gain in RA DARs: {len(comp)}")
+    ref = os.environ.get("REF_MOTIF", "STAT1")         # the SCENIC+ matrix whose stem / near-stem RA sites are checked
+    comp = g[g.floor_ok & (g.motif == ref) & (g.cls == "RA") & g.tier.isin(["stem", "near-stem"])].sort_values("start")
+    print(f"\n  (1) SCENIC+ '{ref}' sites with a stem / near-stem gain in RA DARs: {len(comp)}")
     for c in comp.itertuples():
         print(f"    chr20:{c.start + 1:,}-{c.end:,}  {c.tier:9s} gain {c.gain:+.2f} ({c.p_osc}/{c.n_osc} oscines, {c.p_out}/{c.n_out} non-oscines)")
         ov = d[(d.start < c.end + 2) & (d.end > c.start - 2)]
-        if ov.empty: print("      no canonical STAT1 (GAS) or AP-1 hit overlaps it")
+        if ov.empty: print("      no hit of the canonical matrices overlaps it")
         for o in ov.itertuples():
             print(f"      {o.matrix:9s} chr20:{o.start + 1:,}-{o.end:,} score {o.score:5.2f}  {o.tier:9s} gain {o.gain:+.2f} "
                   f"({o.p_osc}/{o.n_osc}, {o.p_out}/{o.n_out})")
@@ -84,7 +88,7 @@ def main():
             y = x[x.cls == cl]; z = y[y.depth_ok]
             cells.append(f"{int(y.sn.sum())}/{len(y)} | {int(z.sn.sum())}/{len(z)}")
         print(f"    {k:9s} RA {cells[0]:>13s}   PVALB-1 {cells[1]:>13s}   shared {cells[2]:>13s}")
-    print(f"\n  wrote {R}/stat1_composite_check_sites.tsv")
+    print(f"\n  wrote {R}/stat1_composite_check_sites{TAG}.tsv")
 
 
 if __name__ == "__main__":

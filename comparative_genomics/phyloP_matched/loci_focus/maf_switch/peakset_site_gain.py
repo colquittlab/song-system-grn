@@ -32,6 +32,8 @@ PAD_W, FLOOR_OSC, FLOOR_OUT = 100, 40, 60
 EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "STAT1": "RA", "FOSL2": "RA",
         "MAF": "GABA", "SOX6": "GABA", "TCF12": "GABA", "ARX": "GABA", "SATB1": "GABA", "MEIS2": "GABA",
         "full": "AR ref", "jaspar": "AR ref"}
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))   # left out of the report; see lobe_site_gain.py
+for _t in DROP_TF: EREG.pop(_t, None)
 SETS = ["RA_up", "C1H1_up", "PV1_up", "HVCra_up", "HVCx_up", "SST1_up", "nonDA"]
 
 
@@ -125,6 +127,7 @@ def report(nb=2000):
     P = pd.read_csv(f"{OUT}/peaks.tsv", sep="\t"); S = pd.read_csv(f"{OUT}/sites.tsv.gz", sep="\t")
     S = S[(S.n_osc >= FLOOR_OSC) & (S.n_out >= FLOOR_OUT)].copy()
     S["gain"] = S.p_osc / S.n_osc - S.p_out / S.n_out; S["cand"] = S.gain >= 0.5; S["sn"] = S.tier.isin(["stem", "near-stem"])
+    S = S[~S.motif.isin(DROP_TF)].copy()
     S["ereg"] = S.motif.map(EREG); S["hicov"] = (S.n_osc >= 0.8 * 146) & (S.n_out >= 0.8 * 217)
     X = P.merge(S, on=["chrom", "start", "end"])     # sites counted in every set their peak was drawn into
     X["peak"] = X.chrom + ":" + X.start.astype(str)

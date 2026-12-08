@@ -27,7 +27,7 @@ from matplotlib.lines import Line2D
 R = "/private/warm-archive/colquittlab/assembly/cactus/avian363/phyloP_matched/loci_focus/results/mafb_domain"
 IN = os.environ.get("OUTF", f"{R}/lobe_gain_null_sites.tsv.gz")
 REFS = {"full": "ARE-full (ref)", "jaspar": "JASPAR AR (ref)"}
-EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "STAT1": "RA", "FOSL2": "RA",
+EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "FOSL2": "RA",
         "MAF": "G4", "SOX6": "G4", "TCF12": "G4", "ARX": "G4", "SATB1": "G4", "MEIS2": "G4"}
 FLAG = {"MAF", "STAT1", "LIN28B"}
 CLS = ["RA", "G4", "both"]; NAME = {"RA": "RA", "G4": "PVALB-1", "both": "shared"}   # G4: the GABAergic comparator (PVALB-1; PVALB-2 before 2026-11-21)
@@ -35,9 +35,12 @@ NB = 2000
 C_REG, C_AR, C_REF, C_SH, C_BG, INK, INK3, RULE = "#4C5A63", "#C8161A", "#E59A9A", "#7A9CC6", "#B7A27A", "#171B22", "#6B7380", "#DDE1E7"
 
 
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))   # regulators left out (and their shuffles); see lobe_site_gain.py
+
+
 def load():
     d = pd.read_csv(IN, sep="\t")
-    d = d[d.floor_ok].copy()
+    d = d[d.floor_ok & ~d.matrix.isin(DROP_TF) & ~(d.parent.isin(DROP_TF) & (d.set == "shuffled"))].copy()
     d["cand"] = d.gain >= 0.5
     d["stemnear"] = d.tier.isin(["stem", "near-stem"])
     d["grp"] = np.where(d.set == "regulator", np.where(d.matrix.isin(REFS), "ref", "regulator"),
@@ -169,7 +172,7 @@ def figure(d, per, summ):
     for j, (col, ttl) in enumerate((("cand", "candidate gains  (gain ≥ 0.5)"), ("stemnear", "gains at or near the oscine stem"))):
         ax = fig.add_subplot(gs[0, j])
         Q = P.sort_values(["is_ref", f"{col}_obs"], ascending=[True, True])
-        rows = [("all 12 regulators", *pooled[col], False)] + \
+        rows = [(f"all {d[d.grp == 'regulator'].matrix.nunique()} regulators", *pooled[col], False)] + \
                [(r.matrix, r._asdict()[f"{col}_obs"], r._asdict()[f"{col}_exp_shuf"], r._asdict()[f"{col}_exp_bg"], r.n, r.is_ref)
                 for r in Q.itertuples(index=False)]
         rows = rows[::-1]
