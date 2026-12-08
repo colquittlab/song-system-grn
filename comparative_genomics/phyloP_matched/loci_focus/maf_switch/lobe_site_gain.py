@@ -51,6 +51,9 @@ N = 20000
 EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "STAT1": "RA", "FOSL2": "RA",
         "MAF": "G4", "SOX6": "G4", "TCF12": "G4", "ARX": "G4", "SATB1": "G4", "MEIS2": "G4"}
 TIERS = ["stem", "near-stem", "within", "inherited", "none"]
+# regulators left out of the summaries (still scanned): STAT1 is a MAFB input only through a composite AP-1/STAT1 motif
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
+for _t in DROP_TF: EREG.pop(_t, None)
 
 
 def scan(seq, k):
@@ -245,6 +248,8 @@ def main():
     d = build() if "--reuse" not in sys.argv else pd.read_csv(f"{R}/element_motif_gain.tsv", sep="\t")
     print(f"  {len(d)} sites; {d.floor_ok.sum()} clear the coverage floor; "
           f"{(d.ref_present != True).sum()} not called present in the reference projection")
+    d = d[~d.motif.isin(DROP_TF)]
+    print(f"  summaries without: {', '.join(sorted(DROP_TF)) or '-'}")
     summ = []
     report(d, "all lobes", summ)
     report(d[d.depth_ok], "depth >= 0.8", summ)

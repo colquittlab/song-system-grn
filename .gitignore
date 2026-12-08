@@ -53,3 +53,6 @@ __pycache__/
 
 # Supplementary table workbooks (regenerate with tables/export_supplementary_tables.py)
 tables/output/
+
+# FOSL2 identity tests (multiome/analysis/fosl2_identity/): regenerated outputs
+multiome/analysis/fosl2_identity/output/

@@ -51,7 +51,7 @@ usage:
     a site not in the MAFB site BEDs (e.g. the curated-lobe scan, lobe_site_gain.py): 1-based coordinates, strand
     from the reference's better-scoring orientation, alignment --maf (avian363 default data/lobes_gap.maf),
     written to --outdir instead of results/per_site/
-    matrix: full | jaspar | any tf_scenic.meme name (AR, FOSL2, MAF, ...)
+    matrix: full | jaspar | any tf_scenic.meme name (AR, FOSL2, MAF, ...) | JASPAR2024:<ID> (e.g. JASPAR2024:MA0137.4)
   e.g. plot_site_alignment.py RA_Glut-HVC-2.394967_1 jaspar
 """
 import argparse, collections, re, sys
@@ -152,7 +152,21 @@ def _p_meme(f, name=None):
     return out[name] if name else out
 
 
+JASPAR2024 = "/private/home/bcolquit/group/motifs/JASPAR2024_CORE_vertebrates_non-redundant_pfms_jaspar.txt"
+
+
 def load_matrix(key):
+    if key.startswith("JASPAR2024:"):                 # a JASPAR 2024 CORE matrix by ID, e.g. JASPAR2024:MA0137.4
+        mid, rows, name = key.split(":", 1)[1], [], None
+        for l in open(JASPAR2024):
+            if l.startswith(">"):
+                if rows: break
+                name = l[1:].split() if l[1:].split()[0] == mid else None
+            elif name and "[" in l:
+                rows.append([float(x) for x in l.split("[")[1].split("]")[0].split()])
+        if not rows: sys.exit(f"{mid} not in {JASPAR2024}")
+        p = np.array(rows).T
+        return p / p.sum(1, keepdims=True), f"JASPAR {name[1]} ({mid})"
     if key == "full":
         return _p_homer(f"{HM}/motif2.motif"), "ARE-full"
     if key == "jaspar":

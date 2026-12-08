@@ -42,6 +42,8 @@ BOX = {12946573}                                        # motif hits (0-based st
 FLANK = int(os.environ.get("FLANK", "400"))
 LAB = {"full": "AREf", "half": "AREh", "jaspar": "AR", "AR": "AR"}
 ARSET = {"AREf", "AREh", "AR"}
+# regulators not drawn: STAT1 is a MAFB input only through a composite AP-1/STAT1 motif (stat1_composite_check.py; dropped from Fig. 6B)
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
 RED, INK, INK3, BAND = "#d7191c", "#171b22", "#6b7380", "#e6e6e6"
 WIDTH_IN = float(os.environ.get("WIDTH_IN", "5.0"))
 H_ACC, H_PHY, GAP = .15, .28, .03                # inches
@@ -57,7 +59,7 @@ def motifs(elements):
     out = {}
     for el in elements:
         rows = [(LAB.get(r.motif, r.motif), r.start, r.end, bool(r.floor_ok and r.gain >= .5))
-                for r in g[g.element == el].itertuples()]
+                for r in g[(g.element == el) & ~g.motif.isin(DROP_TF)].itertuples()]
         rows += [("AREh", r.start, r.end, False) for r in h[h.element == el].itertuples()]
         rows.sort(key=lambda x: (x[1], x[0]))
         keep = []
