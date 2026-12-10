@@ -55,6 +55,12 @@ TIERS = ["stem", "near-stem", "within", "inherited", "none"]
 # LIN28B is an RNA-binding protein linked only through a GC-rich CisBP motif
 DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1,LIN28B").split(",")))
 for _t in DROP_TF: EREG.pop(_t, None)
+# FOSL2 (RA eRegulon) and MAF (G4 eRegulon) are one AP-1 motif: collapsed to "AP-1", reported on its own and left out of
+# the RA vs G4 eRegulon tests, since it is an input in both
+AP1 = {"FOSL2", "MAF"}
+AP1_COLLAPSE = os.environ.get("AP1_COLLAPSE", "1") == "1"
+if AP1_COLLAPSE:
+    for _t in AP1: EREG.pop(_t, None)
 
 
 def scan(seq, k):
@@ -201,12 +207,14 @@ def report(d, label, summ):
 def ereg(d, label):
     """RA-eRegulon vs G4-eRegulon sites: what is gained, overall and in each DAR class.
 
-    Main effect (RA vs G4 eRegulon TFs): exact permutation of the eRegulon labels over the 12 TFs (924 splits),
+    Main effect (RA vs G4 eRegulon TFs): exact permutation of the eRegulon labels over the TFs (AP-1 excluded),
     the TF being the unit, since matrices differ in length and information and so in baseline gain.
     Interaction (does each eRegulon gain more in its own DAR class?): permutation of DAR class over lobes of
     the statistic (RA-reg - G4-reg gain in RA lobes) - (same in G4 lobes)."""
+    a1 = d[d.floor_ok & (d.motif == "AP-1")].assign(stem=lambda x: x.tier.isin(["stem", "near-stem"]))
     d = d[d.floor_ok & d.motif.isin(EREG)].copy()
     d["ereg"] = d.motif.map(EREG); d["stem"] = d.tier.isin(["stem", "near-stem"])
+    if len(a1): d.attrs["_ap1"] = a1
     print(f"\n  ===== eRegulons, {label}: {len(d)} sites in {d.element.nunique()} lobes =====")
     print(f"    {'eRegulon':<9}{'DARs':<8}{'TFs':>4}{'lobes':>6}{'sites':>7}{'mean gain':>11}{'95% CI':>18}"
           + "".join(f"{t:>11}" for t in TIERS))
@@ -229,6 +237,11 @@ def ereg(d, label):
         print(f"    RA vs G4 eRegulon TFs ({nm}, per-TF means): diff {obs:+.3f}, exact TF-label permutation p = {p:.3g}")
     # site-level, Fisher on stem+near (sites not independent; descriptive)
     a, b = d[d.ereg == "RA"].stem, d[d.ereg == "G4"].stem
+    if "_ap1" in d.attrs:
+        for c in CLS + ["all"]:
+            x = d.attrs["_ap1"] if c == "all" else d.attrs["_ap1"][d.attrs["_ap1"].cls == c]
+            if len(x): print(f"    AP-1 (FOSL2/MAF, both eRegulons) {NAME.get(c, c):<7} {len(x):>4} sites, mean gain {x.gain.mean():+.3f},"
+                             f" stem+near {x.stem.sum()} ({100 * x.stem.mean():.0f}%)")
     print(f"    stem+near sites: RA eRegulons {a.sum()}/{len(a)}, G4 eRegulons {b.sum()}/{len(b)};"
           f" Fisher p = {stats.fisher_exact([[a.sum(), (~a).sum()], [b.sum(), (~b).sum()]])[1]:.3g} (sites as independent)")
     # interaction
@@ -245,12 +258,26 @@ def ereg(d, label):
     print(f"    own-class interaction, stem+near share: {obs:+.3f}, lobe permutation p = {p:.3g}")
 
 
+def ap1(d):
+    """FOSL2 and MAF hits that overlap in one element are one AP-1 site (the two SCENIC+ matrices are the same
+    TGA(C/G)TCA 8-mer on opposite strands): the MAF row is dropped, and FOSL2 and any lone MAF hit become "AP-1"."""
+    f = d[d.motif == "FOSL2"]
+    dup = [i for i, r in d[d.motif == "MAF"].iterrows()
+           if ((f.element == r.element) & (f.start < r.end) & (f.end > r.start)).any()]
+    d = d.drop(index=dup).copy()
+    d.loc[d.motif.isin(AP1), "motif"] = "AP-1"
+    return d
+
+
 def main():
     d = build() if "--reuse" not in sys.argv else pd.read_csv(f"{R}/element_motif_gain.tsv", sep="\t")
     print(f"  {len(d)} sites; {d.floor_ok.sum()} clear the coverage floor; "
           f"{(d.ref_present != True).sum()} not called present in the reference projection")
     d = d[~d.motif.isin(DROP_TF)]
     print(f"  summaries without: {', '.join(sorted(DROP_TF)) or '-'}")
+    if AP1_COLLAPSE:
+        d = ap1(d)
+        print(f"  FOSL2 and MAF hits counted once as AP-1 ({(d.motif == 'AP-1').sum()} sites); AP1_COLLAPSE=0 keeps them apart")
     summ = []
     report(d, "all lobes", summ)
     report(d[d.depth_ok], "depth >= 0.8", summ)
