@@ -10,7 +10,7 @@
 #            Seurat defaults otherwise (UMAP: uwot, cosine, 30 neighbours, min.dist 0.3, seed 42). Song types are coloured by nucleus,
 #            non-song types grey; song-type labels at each type's median position.
 #   Heatmap: label transfer in both directions (FindTransferAnchors, CCA, k.anchor 20, dims 1-30; TransferData, k.weight 50). Per direction
-#            and query type a, reference type b: M[a, b] = (share of a's cells predicted as b) x (mean prediction score for b over a's cells).
+#            and query type a, reference type b: M[a, b] = (share of a's cells predicted as b) x (mean prediction score for b over the cells of a predicted as b).
 #            Reciprocal score S[song, non-song] = sqrt(fwd[song, non-song] x rev[non-song, song]); high only if each type's cells vote for
 #            the other. Colour scale from 0 to the panel's maximum.
 #
@@ -113,7 +113,9 @@ transfer_matrix <- function(ref, query, query_labels) {
     mutate(query_type = unname(query_labels[cell]), predicted = pred$predicted.id) %>%
     pivot_longer(-c(cell, query_type, predicted), names_to = "ref_type", values_to = "score") %>%
     group_by(query_type, ref_type) %>%
-    summarise(frac = mean(predicted == ref_type), mean_score = mean(score), .groups = "drop") %>%
+    # mean prediction score over the cells of a assigned to b (Zaremba et al.; the notebook's mean_over_assigned_only = TRUE),
+    # so the assigned fraction enters the score once; NaN (no cell assigned) becomes 0 below
+    summarise(frac = mean(predicted == ref_type), mean_score = mean(score[predicted == ref_type]), .groups = "drop") %>%
     mutate(value = frac * replace_na(mean_score, 0)) %>%
     select(query_type, ref_type, value) %>%
     pivot_wider(names_from = ref_type, values_from = value) %>% column_to_rownames("query_type") %>% as.matrix()

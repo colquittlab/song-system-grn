@@ -10,7 +10,7 @@
 #
 #   Rscript multiome/analysis/fosl2_identity/test3_ap1_chromvar_low_ieg.R        (ArchR; ~10 min)
 source(here::here("multiome/analysis/fosl2_identity/common.R"))
-suppressMessages({library(ArchR); library(SummarizedExperiment)})
+suppressMessages({library(ArchR); library(SummarizedExperiment)})   # ArchR attaches plyr: dplyr verbs below are namespaced
 addArchRThreads(threads = 16)
 proj <- loadArchRProject(ARCHR_GLUT_SUB, showLogo = FALSE)
 stopifnot("MotifHSMatrix" %in% getAvailableMatrices(proj), "GeneExpressionMatrix" %in% getAvailableMatrices(proj))
@@ -31,16 +31,16 @@ Z <- t(scale(t(lg))); Z[is.na(Z)] <- 0
 
 cells <- tibble(cell = colnames(z), cluster = cd[colnames(z), "cluster_hybrid"], ieg_score = colMeans(Z),
                 ap1_z = colMeans(z[ap1, , drop = FALSE]), nfia_z = if (length(nfia)) colMeans(z[nfia, , drop = FALSE]) else NA_real_,
-                bird = if ("assignment" %in% names(cd)) cd[colnames(z), "assignment"] else NA)
+                bird = if ("assignment" %in% names(cd)) paste(cd[colnames(z), "Sample"], cd[colnames(z), "assignment"], sep = "|") else NA)   # assignment is within-library
 q <- quantile(cells$ieg_score, c(.25, .5, .75))
 cells <- cells %>% mutate(ieg_quartile = cut(ieg_score, c(-Inf, q, Inf), labels = c("Q1 (lowest)", "Q2", "Q3", "Q4 (highest)")))
 write_csv(cells, file.path(OUT, "test3_cells.csv.gz"))
 
-byq <- cells %>% pivot_longer(c(ap1_z, nfia_z), names_to = "motif", values_to = "z") %>% group_by(motif, ieg_quartile) %>%
-  summarise(n_RA = sum(cluster == RA), n_C1H1 = sum(cluster == C1H1),
+byq <- cells %>% pivot_longer(c(ap1_z, nfia_z), names_to = "motif", values_to = "z") %>% dplyr::group_by(motif, ieg_quartile) %>%
+  dplyr::summarise(n_RA = sum(cluster == RA), n_C1H1 = sum(cluster == C1H1),
             mean_RA = mean(z[cluster == RA]), mean_C1H1 = mean(z[cluster == C1H1]),
             p_cells = tryCatch(wilcox.test(z[cluster == RA], z[cluster == C1H1])$p.value, error = function(e) NA_real_), .groups = "drop")
-write_csv(byq, file.path(OUT, "test3_by_quartile.csv")); print(byq, n = 20)
+write_csv(byq, file.path(OUT, "test3_by_quartile.csv")); print(as.data.frame(byq))
 cat(sprintf("Spearman rho(AP-1 deviation, IEG score): C1H-RA %.2f, C1H-1 %.2f\n",
             with(filter(cells, cluster == RA), cor(ap1_z, ieg_score, method = "spearman")),
             with(filter(cells, cluster == C1H1), cor(ap1_z, ieg_score, method = "spearman"))))

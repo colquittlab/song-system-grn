@@ -14,8 +14,7 @@ been chasing. This is a pilot: validate on a known-good non-song pair before tru
 on HVCra, since MetaNeighbor is normally used within-species (its correlation-based
 neighbour-voting network has not been validated at cross-species batch-effect scale here).
 
-Same ortholog set (RBH, matching the RPCA/SAMap side of this analysis -- NOT the
-OrthoFinder set used for GSI) and same population-balancing convention (subsample every
+Same ortholog set (RBH, matching the GSI and RPCA side of this analysis) and same population-balancing convention (subsample every
 cluster down to the per-species MEDIAN population size, Zaremba-style) as the rest of
 this pipeline -- but NO UMI thinning (that's GSI-specific) and no ortholog-set-specific
 robust_genes filter beyond intersecting with what's present in both h5ads, since
@@ -35,12 +34,14 @@ import scipy.sparse as sp
 from scipy.io import mmwrite
 
 import sys
-sys.path.insert(0, "/private/groups/colquittlab/finch-integration-toolkit")
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
 from zaremba_prep import subsample_cells
 
-GLUTONLY = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data")
-ORTHOLOGS = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/composite_scoring/data/orthologs_rbh_bfgg_adult_aliased.csv")
-OUT = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/metaneighbor/data")
+GLUTONLY = INTEGRATION_DIR / "datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data"
+ORTHOLOGS = INTEGRATION_DIR / "composite_scoring/data/orthologs_rbh_bfgg_adult_aliased.csv"
+OUT = INTEGRATION_DIR / "gg_glutonly_hybrid/metaneighbor/data"
 SEED = 0
 
 QUERY_H5AD = GLUTONLY / "bf_adult_glut_hybrid_plusSATB2.h5ad"

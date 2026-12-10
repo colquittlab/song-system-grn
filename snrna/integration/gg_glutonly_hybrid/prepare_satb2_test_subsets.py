@@ -18,9 +18,14 @@ side, it just reassigns it to whatever finch population is next-best.
    standard bf_adult_glut_hybrid.h5ad, WITHOUT Glut-SATB2-1, matching the main analysis).
 """
 import anndata as ad
+import sys
+from pathlib import Path
 
-FULL = "/private/groups/colquittlab/song-system-grn/snrna/integration/datasets/snrna-bf-adult_snrna-gg-adult/data"
-GLUTONLY = "/private/groups/colquittlab/song-system-grn/snrna/integration/datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
+
+FULL = f"{INTEGRATION_DIR}/datasets/snrna-bf-adult_snrna-gg-adult/data"
+GLUTONLY = f"{INTEGRATION_DIR}/datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data"
 
 # --- 1. finch: add Glut-SATB2-1 back in ---
 DROP_FINCH_MINUS_SATB2 = ["Glut-Im", "Glut-NB", "Glut-NSC", "Glut-GABA"]  # SATB2-1 NOT dropped this time

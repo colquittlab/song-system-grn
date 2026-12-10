@@ -49,7 +49,7 @@ All paths are set in `common.R` / `common.py` or at the top of the panel script;
 | Glutamatergic subset of that object (`snrna/trees/celltypes_hclust_glut_robustness_hybrid/obj_clustered_glutamatergic.qs2`; `FIG2_GLUT_OBJ`) | `snrna/trees/celltypes_hclust_glut_robustness_hybrid.qmd` | B |
 | Optional: the saved pvclust run of the figure (`snrna/trees/celltypes_hclust_glut_robustness_hybrid/correlation_ward.D/pvclust_sweep.qs2`; `FIG2_PVCLUST_SWEEP`) | `snrna/trees/celltypes_hclust_glut_robustness_hybrid.qmd` | A (see notes) |
 | RCTD label transfer onto the proseg cells (`<XENIUM_PROC_DIR>/hpc_rctd_proseg_hybrid/`; `FIG2_RCTD_DIR`) | `xenium/label_transfer/hpc_rctd_proseg_hybrid/` | C |
-| Finch × chicken label-transfer matrices (`*_matrix.csv`) and joint embedding (`*_umap.csv`) of the RPCA runs, tracked in `snrna/integration/gg_glutonly_hybrid/rpca/results/cca/` (`FIG2_RPCA_RESULTS`) | `R/cca_transfer.R` and `R/cca_transfer_umap.R` of `finch-integration-toolkit` (private; run on the cluster with its `run_cca.sbatch` / `run_cca_umap.sbatch`), on the subsets made by `snrna/integration/gg_glutonly_hybrid/prepare_satb2_test_subsets.py` | E, F, G |
+| Finch × chicken label-transfer matrices (`*_matrix.csv`) and joint embedding (`*_umap.csv`) of the RPCA runs, tracked in `snrna/integration/gg_glutonly_hybrid/rpca/results/cca/` (`FIG2_RPCA_RESULTS`) | `R/cca_transfer.R` and `R/cca_transfer_umap.R` of `finch-integration-toolkit` (private; run on the cluster with its `run_cca.sbatch` / `run_cca_umap.sbatch`), on the subsets made by `snrna/integration/gg_glutonly_hybrid/prepare_satb2_test_subsets.py`. The figure (v11) uses the runs of 2026-11-23 (OMA one-to-one orthologs), the same runs as the glut-only composite and fig2-S3 | E, F, G |
 
 ## Notes on individual panels
 
@@ -67,10 +67,12 @@ All paths are set in `common.R` / `common.py` or at the top of the panel script;
   - UMAPs (`song_nonsong_umap_hybrid.qmd`): left, the two datasets merged without correction; right, after CCA integration (k.anchor 20, dims 1–30,
     IntegrateData). PCA and UMAP on PCs 1–30 with Seurat defaults. Song types are coloured by nucleus, non-song types grey.
   - Heatmap (`song_nonsong_reciprocal_transfer_hybrid.qmd`): label transfer in both directions (CCA, k.anchor 20, k.weight 50). In each direction,
-    the score is the share of one type's cells assigned to the other type × their mean prediction score. The reciprocal score is the square root of
-    forward × reverse, so it is high only when each type's cells vote for the other.
+    the score is the share of one type's cells assigned to the other type × the mean prediction score of those assigned cells (Zaremba et al.;
+    the notebook's `mean_over_assigned_only = TRUE`), i.e. the summed prediction score of the assigned cells over the size of the query type.
+    The reciprocal score is the square root of forward × reverse, so it is high only when each type's cells vote for the other.
   - The script combines the three notebooks. It starts from the glutamatergic object and reproduces the notebooks' saved prep, UMAP coordinates
-    and scores exactly.
+    and scores exactly. It recomputes the transfer itself rather than reading the notebook's `reciprocal_scores.csv`, so a change to the score
+    definition has to be made in both places.
   - Labels on the UMAPs and the heatmap's colour key were restyled by hand.
 - **C.** Same as the "every cell call in the taxonomy (gte400)" section of `xenium/label_transfer/proseg_spatial_maps_hybrid.qmd`. Confident RCTD
   calls (singlet or confident doublet) with ≥ 400 transcripts are shown in black over all cells in grey. Each section is rotated/flipped to
@@ -92,24 +94,31 @@ All paths are set in `common.R` / `common.py` or at the top of the panel script;
 - **G.** UMAP of the k.anchor 20 RPCA joint embedding. Left: finch cells by the dissected region of their type, chicken cells grey. Right: chicken
   cells by name-marker family, finch cells grey.
   - Same as `make_finch_chicken_class_figure()` in `snrna/integration/gg_glutonly_hybrid/rpca/plot_rpca_umap_satb2_tests.py`.
-  - Titles, legends and labels were redrawn by hand.
+  - Titles, legends and labels were redrawn by hand. The script centres the song-type labels on each type's median position with a white halo;
+    the figure's labels have no halo, so they sit just beside their clusters instead. The two UMAP rasters are scaled to fit the figure's frames.
 
 ## Check against the figure files
 
-Each script was run and its output compared with the file placed in `fig2_snrna_glut_v10.svg`. Raster outputs were compared pixel by pixel, PDFs
-rasterized at 100 dpi and their text extracted:
+The figure is `fig2_snrna_glut_v11.svg`. Panels B (heatmap), E, F and G were regenerated for v11 (2026-11-28); A, the B UMAPs and C are
+unchanged from v10. Each script was rerun from this commit into a fresh output directory and compared with the file placed in v11 and with the
+current upstream results. Raster outputs were compared pixel by pixel, PDFs rasterized at 100 dpi and their text extracted:
 
 | Panel | Result |
 |---|---|
-| A | The script recomputes the song-marker removal, the clustered genes (nidopallial: 688 removed, 458 clustered; arcopallial: 620 removed, 210 clustered) and both trees. All equal the notebook's saved run (merge order, tips, heights). With `FIG2_PVCLUST_SWEEP`, both trees are pixel-identical to page 4 of `trees_{nido,arco}_thresholds.pdf`, with identical text. With the seeded bootstrap (default), only the AU labels differ, by up to 5.6 points. |
-| B, UMAPs | The per-dataset prep rebuilt from the glutamatergic object equals the notebook's saved prep (same features and cells; data and PCA differ by 0). UMAP coordinates equal the saved ones (34,490 points; maximum difference 1.8 × 10⁻¹⁵). Pixel-identical to `umap_all_by_type_bare`; same text. |
-| B, heatmap | All 60 song × non-song scores (forward, reverse, reciprocal) equal `reciprocal_scores.csv` (ALL set, CCA, k.anchor 20). Same text and tile colours as `reciprocal_all_cca_k20_bare`; 1 pixel differs, from a 0.02 pt font-measurement rounding of the page size. |
-| C | All ten maps pixel-identical |
-| E | Pixel-identical, same text. Values equal `sweep_heatmap_SCT_plusSATB2_noPre_reciprocal.csv` (18 types × 8 k.anchor values). |
-| F | Pixel-identical to `transfer_heatmap_plusSATB2_noPre_ka20_kf200_d40_SCT`, same text, including the fixed chicken-column order |
-| G | Pixel-identical to `rpca_umap_finchpos_chickenclass_plusSATB2_noPre_ka20_kf200_d40_SCT`, same text |
+| A (v10) | The script recomputes the song-marker removal, the clustered genes (nidopallial: 688 removed, 458 clustered; arcopallial: 620 removed, 210 clustered) and both trees. All equal the notebook's saved run (merge order, tips, heights). With `FIG2_PVCLUST_SWEEP`, both trees are pixel-identical to page 4 of `trees_{nido,arco}_thresholds.pdf`, with identical text. With the seeded bootstrap (default), only the AU labels differ, by up to 5.6 points. |
+| B, UMAPs | The per-dataset prep rebuilt from the glutamatergic object equals the notebook's saved prep (same features and cells; data and PCA differ by 0). UMAP coordinates equal the saved ones (34,490 points; maximum difference 1.8 × 10⁻¹⁵). Pixel-identical to `umap_all_by_type_bare`; same text. v11 rerun: pixel-identical to the v10 output. |
+| B, heatmap (v11) | Rerun pixel-identical to the file placed in v11, same text, same scores. All 60 song × non-song scores (forward, reverse, reciprocal) equal the re-rendered notebook's `reciprocal_scores.csv` (ALL set, CCA, k.anchor 20; assigned-cells mean) exactly. Same text and tile colours as `reciprocal_all_cca_k20_bare`; at 100 dpi 1 pixel differs, from a 0.02 pt font-measurement rounding of the page size (the two 600-dpi PNGs also differ in edge antialiasing). |
+| C (v10) | All ten maps pixel-identical |
+| E (v11) | Rerun pixel-identical to the file placed in v11, same text, same values (18 types × 8 k.anchor values). Each value equals the finch type's maximum of √(forward × reverse) recomputed from the 2026-11-23 RPCA matrices (max difference 8.5 × 10⁻¹⁷); song and non-song means equal fig2-S3 panel A at every k.anchor. |
+| F (v11) | Rerun pixel-identical to the file placed in v11, same text, including the fixed chicken-column order. The 18 × 25 matrix equals the RPCA matrix of the glut-only composite (`composite_plusSATB2_noPre/method_cca_matrix.csv`) exactly. |
+| G (v11) | Rerun pixel-identical to the file placed in v11, same text. Coordinates of all 28,370 cells equal the 2026-11-23 joint UMAP (`..._plusSATB2_noPre_rpca_ka20_kf200_d40_SCT_umap.csv`). |
 
-Each output also matches its panel in `fig2_snrna_glut_v10.svg` by eye. The hand edits are listed in the notes above.
+Each output also matches its panel in `fig2_snrna_glut_v11.svg` by eye. The hand edits are listed in the notes above.
+
+The upstream plots that E–G were first checked against (`sweep_heatmap_SCT_plusSATB2_noPre_reciprocal`, `transfer_heatmap_plusSATB2_noPre_ka20_kf200_d40_SCT`,
+`rpca_umap_finchpos_chickenclass_plusSATB2_noPre_ka20_kf200_d40_SCT` in `snrna/integration/gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid/`)
+date from August–September and were not regenerated after the 2026-11-23 RPCA runs, so they no longer match; the checks above compare against
+the RPCA results directly instead.
 
 ### Sources and scripts that differ from the first manifest
 

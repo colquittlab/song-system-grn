@@ -18,7 +18,7 @@ obj <- subset(obj, cells = colnames(obj)[keep])
 X <- lognorm(obj, unique(c(TFS, IEGS)))
 ieg <- intersect(IEGS, rownames(X)); message("IEG score from: ", paste(ieg, collapse = ", "))
 Z <- t(scale(t(X[ieg, , drop = FALSE]))); Z[is.na(Z)] <- 0
-cells <- tibble(cell = colnames(X), cluster = obj@meta.data[[MALE_CLUSTER_COL]], bird = obj@meta.data[[MALE_BIRD_COL]],
+cells <- tibble(cell = colnames(X), cluster = obj@meta.data[[MALE_CLUSTER_COL]], bird = paste(obj@meta.data[[MALE_LIB_COL]], obj@meta.data[[MALE_BIRD_COL]], sep = "|"),   # souporcell assignment indexes birds within a library
                 lib = obj@meta.data[[MALE_LIB_COL]], ieg_score = colMeans(Z)) %>%
   bind_cols(as_tibble(t(X[intersect(TFS, rownames(X)), , drop = FALSE])))
 q <- quantile(cells$ieg_score, c(.25, .5, .75))

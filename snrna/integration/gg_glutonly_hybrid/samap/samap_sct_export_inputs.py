@@ -22,9 +22,13 @@ import anndata as ad
 import pandas as pd
 import scipy.sparse as sp
 from scipy.io import mmwrite
+import sys
 
-GLUTONLY = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data")
-OUT = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/samap/data")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
+
+GLUTONLY = INTEGRATION_DIR / "datasets/snrna-bf-adult_snrna-gg-adult-glutonly/data"
+OUT = INTEGRATION_DIR / "gg_glutonly_hybrid/samap/data"
 
 SUBSETS = {   # subset -> [(export name, source h5ad), ...]
     "base": [("finch", "bf_adult_glut_hybrid.h5ad"), ("chicken", "gg_adult_ex.h5ad")],

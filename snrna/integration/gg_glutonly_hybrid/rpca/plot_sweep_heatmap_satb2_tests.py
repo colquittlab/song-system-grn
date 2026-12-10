@@ -35,8 +35,8 @@ import seaborn as sns
 from scipy.stats import mannwhitneyu
 
 import sys
-sys.path.insert(0, "/private/groups/colquittlab/finch-integration-toolkit")
-sys.path.insert(0, "/private/groups/colquittlab/song-system-grn/snrna/integration")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # snrna/integration
+from integration_paths import INTEGRATION_DIR
 from reciprocal_score import best_per_cluster
 from position_palette import (POSITION_COLORS, POSITION_LABELS, POSITION_ORDER, CLUSTER_POSITION,
                               EXCLUDED_CLUSTERS, song_group)
@@ -45,8 +45,8 @@ plt.rcParams.update({"font.family": "Arial", "pdf.fonttype": 42, "ps.fonttype": 
 KA = [2, 5, 10, 20, 30, 50, 75, 100]
 KF = 200
 DIMS = 40
-R = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/rpca/results/cca")
-OUT = Path("/private/groups/colquittlab/song-system-grn/snrna/integration/gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid")
+R = INTEGRATION_DIR / "gg_glutonly_hybrid/rpca/results/cca"
+OUT = INTEGRATION_DIR / "gg_glutonly_hybrid/rpca/results/gg_glutonly_hybrid"
 
 # Shared fixed-inch geometry -- kept identical to plot_transfer_heatmap_plusSATB2.py so
 # the two heatmap types' rows land at the same absolute position (see module docstring).

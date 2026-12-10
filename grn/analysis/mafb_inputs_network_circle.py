@@ -88,7 +88,7 @@ groups = {}                                    # key -> dict(order, nodes (incl.
 for key, d, title, colour, order in PANELS:
     inputs, e = edges_for(d)
     inputs = inputs - EXCLUDE.get(key, set())
-    order = [t for t in order if t not in EXCLUDE.get(key, set())]
+    order = [tf for tf in order if tf not in EXCLUDE.get(key, set())]   # excluded TFs leave the fixed arc order too
     assert set(order) == inputs, f"{key}: inputs changed: {inputs ^ set(order)}"
     nodes = order + MANUAL.get(key, [])
     groups[key] = dict(nodes=nodes, edges=e[((e.TF == "MAFB") | (e.Gene == "MAFB")) & (e.TF.isin(nodes + ["MAFB"])) & (e.Gene.isin(nodes + ["MAFB"]))],
