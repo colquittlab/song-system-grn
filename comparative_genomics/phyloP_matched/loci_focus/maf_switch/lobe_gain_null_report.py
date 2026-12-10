@@ -12,6 +12,8 @@ stays paired), 95% CI and a two-sided bootstrap p for regulator minus null. Per 
 observed count against each expected count. Branch rates (as tiers363.rate): gains per unit of covered branch
 length on the stem + near-stem backbone, divided by the rate on the rest of the root-to-Lonchura path (fold = 1:
 no excess at the origin of oscines), per set.
+FOSL2 and MAF hits are one AP-1 motif (identical SCENIC+ 8-mers): overlapping hits are counted once, as "AP-1"
+(AP1_COLLAPSE=0 keeps them apart).
 Writes results/mafb_domain/lobe_gain_null_{summary.tsv,per_matrix.tsv} and fig_lobe_gain_null.{pdf,png}.
 """
 import collections, os, sys
@@ -30,17 +32,28 @@ REFS = {"full": "ARE-full (ref)", "jaspar": "JASPAR AR (ref)"}
 EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "FOSL2": "RA",
         "MAF": "G4", "SOX6": "G4", "TCF12": "G4", "ARX": "G4", "SATB1": "G4", "MEIS2": "G4"}
 FLAG = {"MAF", "STAT1", "LIN28B"}
+AP1 = {"FOSL2", "MAF"}
+AP1_COLLAPSE = os.environ.get("AP1_COLLAPSE", "1") == "1"   # 0: FOSL2 and MAF hits kept as separate sites (before 2026-12-08)
+EREG["AP-1"] = "AP-1"                                       # an RA input (FOSL2) and a GABA input (MAF) through the same motif
 CLS = ["RA", "G4", "both"]; NAME = {"RA": "RA", "G4": "PVALB-1", "both": "shared"}   # G4: the GABAergic comparator (PVALB-1; PVALB-2 before 2026-11-21)
 NB = 2000
 C_REG, C_AR, C_REF, C_SH, C_BG, INK, INK3, RULE = "#4C5A63", "#C8161A", "#E59A9A", "#7A9CC6", "#B7A27A", "#171B22", "#6B7380", "#DDE1E7"
 
 
-DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))   # regulators left out (and their shuffles); see lobe_site_gain.py
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1,LIN28B").split(",")))   # regulators left out (and their shuffles); see lobe_site_gain.py
 
 
 def load():
     d = pd.read_csv(IN, sep="\t")
     d = d[d.floor_ok & ~d.matrix.isin(DROP_TF) & ~(d.parent.isin(DROP_TF) & (d.set == "shuffled"))].copy()
+    if AP1_COLLAPSE:   # the SCENIC+ FOSL2 and MAF matrices are one AP-1 8-mer (TGA(C/G)TCA, opposite strands): one site, "AP-1"
+        reg = d[d.set == "regulator"]
+        f = reg[reg.matrix == "FOSL2"]
+        dup = [i for i, r in reg[reg.matrix == "MAF"].iterrows()
+               if ((f.element == r.element) & (f.start < r.end) & (f.end > r.start)).any()]
+        d = d.drop(index=dup)
+        d.loc[d.matrix.isin(AP1), "matrix"] = "AP-1"
+        d.loc[(d.set == "shuffled") & d.parent.isin(AP1), "parent"] = "AP-1"
     d["cand"] = d.gain >= 0.5
     d["stemnear"] = d.tier.isin(["stem", "near-stem"])
     d["grp"] = np.where(d.set == "regulator", np.where(d.matrix.isin(REFS), "ref", "regulator"),
@@ -119,7 +132,7 @@ def main():
         for c in CLS:
             y = x[x.cls == c]; bg = y[y.grp == "background"]
             cells = []
-            for e in ("RA", "G4"):
+            for e in ("RA", "G4", "AP-1"):
                 z = y[(y.grp == "regulator") & (y.matrix.map(EREG) == e)]
                 cells.append(f"{e}-eReg {100 * z.cand.mean():.0f}% / {100 * z.stemnear.mean():.0f}% (n={len(z)})")
             print(f"      {NAME[c]:<7}" + "   ".join(cells) + f"   background {100 * bg.cand.mean():.0f}% / {100 * bg.stemnear.mean():.0f}%")

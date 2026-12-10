@@ -22,7 +22,7 @@ matplotlib.rcParams["svg.fonttype"] = "none"
 matplotlib.rcParams["pdf.fonttype"] = 42
 matplotlib.rcParams["font.family"] = "Arial"
 
-HB = "/hdd/jupyter/brad/scenicplus/motor-pathway_multiome/motor-pathway_multiome_seurat_cellbender.0.05_preprocess_cr/"
+HB = os.environ.get("MAFB_NET_HB", "/hdd/jupyter/brad/scenicplus/motor-pathway_multiome/motor-pathway_multiome_seurat_cellbender.0.05_preprocess_cr/")   # local copy: /private/groups/colquittlab/scenicplus/...
 OUT_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/ssd/rstudio/multiome/motor-pathway/scenicplus/mafb_inputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 CONFIG = 2
@@ -43,7 +43,7 @@ cols = ["TF", "Gene", "regulation", "rho_TF2G"]
 
 MAFB_FILL = "#d4d4d4"
 def edges_for(d):
-    t = pd.concat([pd.read_table(f"{HB}{d}/results/config{CONFIG}/outs/{f}", usecols=cols) for f in ("eRegulon_direct.tsv", "eRegulons_extended.tsv")])
+    t = pd.concat([pd.read_table(f"{HB}{d}/{os.environ.get('MAFB_NET_SUB', 'results')}/config{CONFIG}/outs/{f}", usecols=cols) for f in ("eRegulon_direct.tsv", "eRegulons_extended.tsv")])
     inputs = set(t[(t.Gene == "MAFB") & (t.TF != "MAFB")].TF)
     nodes = inputs | {"MAFB"}
     e = t[t.TF.isin(nodes) & t.Gene.isin(nodes) & (t.TF != t.Gene)].groupby(["TF", "Gene"]).agg(rho=("rho_TF2G", "median"), reg=("regulation", "first")).reset_index()
@@ -62,11 +62,11 @@ GREY_FILL, GREY_INK, GREY_EDGE = "#c4c4c4", "#7a7a7a", "#9c9c9c"
 LAYOUT = {  # node position relative to MAFB (data units): the hand-tuned layout from mafb_inputs_network_circle_mod.svg, shared by both panels
     "KLF12": (-0.2, 1.2),
     "NR3C2": (-1.4, 1.0),
-    "NFIA": (-2.17, 0.63),
-    "KLF15": (-2.23, 0.22),
-    "LIN28B": (-2.33, -0.21),
-    "STAT1": (-1.73, -0.6),
-    "FOSL2": (-1.22, -1.03),
+    "NFIA": (-2.23, 0.22),     # NFIA and FOSL2 moved into the KLF15 / STAT1 slots once KLF15, LIN28B and STAT1 were left out of Fig. 6B
+    "KLF15": (-2.17, 0.63),    # (hand-tuned slots: NFIA (-2.17, 0.63), KLF15 (-2.23, 0.22), LIN28B (-2.33, -0.21), STAT1 (-1.73, -0.6),
+    "LIN28B": (-2.33, -0.21),  #  FOSL2 (-1.22, -1.03))
+    "STAT1": (-1.22, -1.03),
+    "FOSL2": (-1.73, -0.6),
     "AR": (-0.14, -1.2),
     "MAF": (1.05, 1.11),
     "SOX6": (1.63, 0.67),

@@ -51,8 +51,9 @@ N = 20000
 EREG = {"AR": "RA", "KLF12": "RA", "NFIA": "RA", "LIN28B": "RA", "STAT1": "RA", "FOSL2": "RA",
         "MAF": "G4", "SOX6": "G4", "TCF12": "G4", "ARX": "G4", "SATB1": "G4", "MEIS2": "G4"}
 TIERS = ["stem", "near-stem", "within", "inherited", "none"]
-# regulators left out of the summaries (still scanned): STAT1 is a MAFB input only through a composite AP-1/STAT1 motif
-DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
+# regulators left out of the summaries (still scanned): STAT1 is a MAFB input only through a composite AP-1/STAT1 motif;
+# LIN28B is an RNA-binding protein linked only through a GC-rich CisBP motif
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1,LIN28B").split(",")))
 for _t in DROP_TF: EREG.pop(_t, None)
 
 
