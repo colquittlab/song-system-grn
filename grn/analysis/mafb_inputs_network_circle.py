@@ -29,7 +29,7 @@ CONFIG = 2
 
 PANELS = [  # key, directory, title, background colour, input TFs along the arc, top to bottom (strongest TF-MAFB correlation first)
     ("RA_all", "glut-ra_glut-c1h-1_allruns_hybrid", "Glut-RA vs. Glut-C1H-1", "#e8504d", ["KLF12", "NR3C2", "NFIA", "KLF15", "LIN28B", "STAT1", "FOSL2"]),
-    ("GABA", "ra-arco-hvc-nc_gaba_hybrid", "GABA", "#5b9a5b", ["MAF", "SOX6", "TCF12", "ARX", "SATB1", "MEIS2"]),
+    ("GABA", "ra-arco-hvc-nc_gaba_hybrid", "GABA", "#4393c3", ["MAF", "SOX6", "TCF12", "ARX", "SATB1", "MEIS2"]),
 ]
 # eRegulon inputs to leave out of the figure, {panel key: {TF}}; MAFB_NET_EXCLUDE="RA_all:KLF15,GABA:X" sets it from the environment
 # (Fig. 6B leaves out KLF15, weakly expressed in Glut-RA: figures/figure6/panel_B_mafb_inputs_network.sh)
