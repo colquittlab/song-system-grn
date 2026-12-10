@@ -9,7 +9,7 @@ RA, C1H-1, PVALB-1, LGE-1 on a shared fixed axis (0-ACC_MAX, default 30) and per
 all 363, -4..6), each drawn as the mean per display bin.
 Motifs: every regulator hit in the element from the curated-lobe scan (results/mafb_domain/element_motif_gain.tsv: the
 12 SCENIC+ regulators, ARE-full, JASPAR AR) plus ARE-half (element_ar_sites.tsv, FIMO p < 1e-4); overlapping hits with
-the same binding-site family are listed once. Hits are labelled by family (FAMILY: NR3C, AP-1, NFI, KLF/SP, E-box,
+the same binding-site family are listed once. Hits are labelled by family (FAMILY: AR/GR, AP-1, NFI, KLF/SP, E-box,
 SOX, HD, TALE), since each SCENIC+ matrix is a family-level motif. Bold: the site's gain is placed on the oscine stem or the
 near-stem backbone (tiers363; coverage floor met); red: bold and the hit's SCENIC+ factor a MAFB input in C1H-RA
 (RA_INPUTS). Hits in BOX are boxed.
@@ -44,24 +44,23 @@ BOX = set()                                             # motif hits (0-based st
 FLANK = int(os.environ.get("FLANK", "400"))
 LAB = {"full": "AR", "half": "AR", "jaspar": "AR", "AR": "AR"}      # every androgen-receptor matrix under one label
 # MAFB inputs predicted in C1H-RA (SCENIC+ RA eRegulons; STAT1 and KLF15 left out, as in Fig. 6B): their gained sites are red
-RA_INPUTS = {"AR", "KLF12", "NFIA", "LIN28B", "FOSL2"}
+RA_INPUTS = {"AR", "KLF12", "NFIA", "FOSL2"}
 STEM_TIERS = {"stem", "near-stem"}                  # bold: gain placed on the oscine stem or the near-stem backbone
 # binding-site family of each SCENIC+ matrix (its consensus; any member of the family can bind it)
-FAMILY = {"AR": "NR3C",          # AGAACAnnnTGTTCT steroid-receptor element (AR, GR, MR, PR); ARE-full, ARE-half, JASPAR AR
+FAMILY = {"AR": "AR/GR",         # AGAACAnnnTGTTCT steroid-receptor element (AR, GR, MR, PR); ARE-full, ARE-half, JASPAR AR
           "FOSL2": "AP-1", "MAF": "AP-1",   # TGA(C/G)TCA; the SCENIC+ MAF matrix is a JUN ChIP motif
           "NFIA": "NFI",         # TGGCA half-site (NFIA, NFIB, NFIX)
           "KLF12": "KLF/SP",     # CCCGCCC GC box
           "TCF12": "E-box",      # CAGCTG bHLH
           "SOX6": "SOX",         # AACAAT
           "ARX": "HD", "SATB1": "HD",   # TAATTA homeodomain (the SATB1 matrix is a homeodomain dimer)
-          "MEIS2": "TALE",       # TGACAG (MEIS, PKNOX)
-          "LIN28B": "LIN28B"}    # RNA-binding protein; its matrix is a GC-rich CisBP motif, no DNA-binding family
+          "MEIS2": "TALE"}       # TGACAG (MEIS, PKNOX)
 # regulators not drawn: STAT1 is a MAFB input only through a composite AP-1/STAT1 motif (stat1_composite_check.py; dropped from Fig. 6B)
-DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1,LIN28B").split(",")))
 RED, INK, INK3, BAND = "#d7191c", "#171b22", "#6b7380", "#e6e6e6"
 WIDTH_IN = float(os.environ.get("WIDTH_IN", "5.0"))
 H_ACC, H_PHY, GAP = .15, .28, .03                # inches
-FS, ROW_PT, COL_IN, MAXROWS, LEAD_PT = 5.0, 6.0, .27, 6, 3.0    # motif grid: font pt, row pitch pt, column width in, max rows per column
+FS, ROW_PT, COL_IN, MAXROWS, LEAD_PT, GAP_IN = 5.0, 6.0, .27, 6, 3.0, .03    # motif grid: font pt, row pitch pt, column width in, max rows per column
 NBIN = 500
 
 
@@ -153,12 +152,23 @@ def main():
             else:                                     # motif grid under each element, centred under its band
                 ax.set_ylim(0, 1)
                 bx = ax.get_position(); px_per_bp = pw / (b - a)
-                for (s, e), el in zip(spans, els):           # each grid centred under its band (kept inside the panel)
+                # each grid centred under its band; where neighbouring grids would touch, the run of touching grids is spread
+                # apart symmetrically (GAP_IN between them) and kept inside the panel -- no leader lines
+                G = []
+                for (s, e), el in zip(spans, els):
+                    if not M[el]: continue
+                    ncol, nr = shape(len(M[el])); wbp = ncol * COL_IN / px_per_bp
+                    G.append([(s + e) / 2 - wbp / 2, wbp, el, nr, (s + e) / 2 - wbp / 2])
+                gap = GAP_IN / px_per_bp
+                for _ in range(len(G)):
+                    for i in range(1, len(G)):
+                        if G[i][0] < G[i - 1][0] + G[i - 1][1] + gap:          # overlap: spread the pair about its midpoint
+                            need = G[i - 1][0] + G[i - 1][1] + gap - G[i][0]
+                            G[i - 1][0] -= need / 2; G[i][0] += need / 2
+                for g_ in G:
+                    g_[0] = min(max(g_[0], a), b - g_[1])
+                for left, wbp, el, nr, _ in G:
                     ms = M[el]
-                    if not ms: continue
-                    ncol, nr = shape(len(ms))
-                    wbp = ncol * COL_IN / px_per_bp
-                    left = min(max((s + e) / 2 - wbp / 2, a), b - wbp)
                     lead = LEAD_PT / 72 / h_grid             # small top margin above the rows
                     for k, (name, pos, red, bold) in enumerate(ms):
                         c, r = divmod(k, nr)

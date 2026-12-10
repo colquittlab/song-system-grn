@@ -40,7 +40,7 @@ NB = 2000
 C_REG, C_AR, C_REF, C_SH, C_BG, INK, INK3, RULE = "#4C5A63", "#C8161A", "#E59A9A", "#7A9CC6", "#B7A27A", "#171B22", "#6B7380", "#DDE1E7"
 
 
-DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1").split(",")))   # regulators left out (and their shuffles); see lobe_site_gain.py
+DROP_TF = set(filter(None, os.environ.get("DROP_TF", "STAT1,LIN28B").split(",")))   # regulators left out (and their shuffles); see lobe_site_gain.py
 
 
 def load():
