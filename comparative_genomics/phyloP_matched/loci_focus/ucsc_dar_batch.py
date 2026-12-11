@@ -539,7 +539,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "overview" and sys.argv[2:3] == ["zooms"]:
         import zoom_panels                            # the zoom-in windows of zoom_panels.py, marked and numbered
         key = open(os.path.expanduser("~/.ucsc_api_key")).read().strip()
-        overview(key, f"{R}/ucsc/mafb_domain_overview_zooms_pvalb1.pdf", smooth=2, marks=zoom_panels.windows(), ruler=False); return
+        out = os.environ.get("OVERVIEW_OUT", "mafb_domain_overview_zooms_pvalb1")   # with zoom_panels' ZOOMS override: another zoom set
+        overview(key, f"{R}/ucsc/{out}.pdf", smooth=2, marks=zoom_panels.windows(), ruler=False); return
     if len(sys.argv) > 1 and sys.argv[1] == "overview":
         key = open(os.path.expanduser("~/.ucsc_api_key")).read().strip()
         os.makedirs(f"{R}/ucsc", exist_ok=True)
