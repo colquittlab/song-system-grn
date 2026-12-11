@@ -643,15 +643,19 @@ def main():
       for xv, tl in ((.0225 / ts, "0"), (k0 + kw / 2, "50%"), (k0 + kw, "100%")):
           ax_t.text(xv, yk + .4 * gk, tl, ha="center", va="top", fontsize=5.4, color=INK3, clip_on=False)
     # mark the reconstructed ancestors shown as rows
+    pts = []
     for j, (n, lab) in enumerate(anc_rows):
-        tset = tipset(n)
-        pn = pnodes.get(tset)
-        if pn is None: continue
-        x, y = xy(pn)
-        # beside the node, below its incoming edge, so it never covers an event glyph
+        pn = pnodes.get(tipset(n))
+        if pn is not None: pts.append((j, *xy(pn)))
+    # two nodes this close (adjacent on the tree) would stack their letters: then a goes left of its node, b right
+    close = len(pts) == 2 and abs(pts[0][1] - pts[1][1]) < .08 and abs(pts[0][2] - pts[1][2]) < 1.2
+    for j, x, y in pts:
         ax_t.plot([x], [y], "o", ms=3.4, color=INK2, zorder=5)
-        ax_t.text(x + .022, y + .42, "ab"[j], ha="left", va="center", fontsize=6.4,
-                  color=INK2, fontweight="bold", zorder=5)
+        # beside the node, below its incoming edge, so it never covers an event glyph; when the two nodes nearly coincide,
+        # a goes below-left of its node and b above-right
+        if close: tx, ty, ha = (x - .03, y + 1.0, "right") if j == 0 else (x + .03, y - .55, "left")
+        else: tx, ty, ha = x + .022, y + .42, "left"
+        ax_t.text(tx, ty, "ab"[j], ha=ha, va="center", fontsize=6.4, color=INK2, fontweight="bold", zorder=5)
 
     # species labels
     lx = L(.1 + tree_w + .06)
