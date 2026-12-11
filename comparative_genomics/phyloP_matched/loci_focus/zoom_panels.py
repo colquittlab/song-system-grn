@@ -40,6 +40,9 @@ ZOOMS = [("1", ["both:chr20:12732176-12733103"]),        # shared; NFIA stem gai
          ("2", ["both:chr20:12945940-12947066#1", "both:chr20:12945940-12947066#2", "both:chr20:12945940-12947066#3"]),  # site of panel G
          ("3", ["RA:chr20:13145504-13146244"]),          # RA; FOSL2 / AP-1 near-stem gain and NFIA (alignments: figure6 panel_G_fosl2_nfia)
          ("4", ["G4:chr20:13280622-13281104"])]          # PVALB-1, strong avian (+5.17)
+# ZOOMS="label=element[+element...];label=element" replaces the list above (e.g. the NFI zooms of figure6/panel_F_alt_nfi_zooms.sh)
+if os.environ.get("ZOOMS"):
+    ZOOMS = [(z.split("=", 1)[0], z.split("=", 1)[1].split("+")) for z in os.environ["ZOOMS"].split(";")]
 BOX = set()                                             # motif hits (0-based start) to box, e.g. {12946573} for the panel G site
 FLANK = int(os.environ.get("FLANK", "400"))
 LAB = {"full": "AR", "half": "AR", "jaspar": "AR", "AR": "AR"}      # every androgen-receptor matrix under one label
@@ -119,6 +122,12 @@ def main():
     tracks = [("acc", i) for i in range(len(ACC))] + [("grid", 0)] + [("phy", i) for i in range(len(PHY))]
     hts = [H_ACC] * len(ACC) + [h_grid] + [H_PHY] * len(PHY)
     top_in, bot_in, left_in, right_in, gap_x = .3, .22, .52, .03, .1
+    # footnote, wrapped to the figure width (~31 characters per inch at its size); the bottom margin grows with it
+    import textwrap
+    foot = ["binding sites in each element by family, listed by position (not to scale; overlapping hits of a family listed once)",
+            "bold: site gained at or near the base of the oscine radiation;  red: such a site of a MAFB input in C1H-RA"]
+    foot = "\n".join(textwrap.fill(l, int((WIDTH_IN - left_in) * 31)) for l in foot)
+    bot_in += (foot.count("\n") - 1) * (FS - .5) * 1.2 / 72
     H = top_in + sum(hts) + GAP * (len(hts) - 1) + bot_in
     fig = plt.figure(figsize=(WIDTH_IN, H))
     pw = (WIDTH_IN - left_in - right_in - gap_x * (len(ZOOMS) - 1)) / len(ZOOMS)
@@ -195,10 +204,9 @@ def main():
                 for v_, va in ((hi, "top"), (lo, "bottom")):
                     ax.text(-.015, (v_ - lo) / (hi - lo), f"{v_:g}", transform=ax.transAxes, ha="right", va=va,
                             fontsize=FS - .8, color=INK3)
-    fig.text(left_in / WIDTH_IN, .03 / H, "binding sites in each element by family, listed by position (not to scale; overlapping hits of a family listed once)\n"
-             "bold: site gained at or near the base of the oscine radiation;  red: such a site of a MAFB input in C1H-RA", fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
+    fig.text(left_in / WIDTH_IN, .03 / H, foot, fontsize=FS - .5, color=INK3, va="bottom", linespacing=1.2)
     os.makedirs(f"{R}/ucsc", exist_ok=True)
-    stem = f"{R}/ucsc/zoom_panels_pvalb1"                # PVALB-2 version: results/ucsc_pvalb2/zoom_panels
+    stem = f"{R}/ucsc/" + os.environ.get("ZOOM_OUT", "zoom_panels_pvalb1")   # PVALB-2 version: results/ucsc_pvalb2/zoom_panels
     for ext_ in ("pdf", "svg", "png"):
         fig.savefig(f"{stem}.{ext_}", dpi=400)
     print(f"  wrote {stem}.pdf / .svg / .png  ({WIDTH_IN:g} x {H:.2f} in)")
