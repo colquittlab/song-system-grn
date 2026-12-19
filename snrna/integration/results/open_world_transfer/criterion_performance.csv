@@ -1,0 +1,6 @@
+"criterion","sensitivity","false_reject"
+"fail_anchor",1,0
+"fail_recip",0.25,0.0545454545454545
+"fail_marker",0,0
+"no_recip",0,0.00606060606060606
+"conjunction_ge2",0.25,0.00606060606060606
