@@ -132,7 +132,23 @@ full length and souporcell will read it as fine. Script:
 
 DRAGEN writes the full 28 bp corrected barcode to `CB` with no `-1` suffix,
 matching its own `barcodes.tsv.gz` — no munging needed, unlike Cell Ranger.
-There is no `UB`, only raw `UR`; souporcell does not need it.
+No retagging pass from XB/RX is needed; that is a Cell Ranger step.
+
+**The UMI is 3 bp, and that is the library, not a misconfiguration.** Anchoring
+on barcode block 1, the molecule reads `[28 bp barcode] NNN ACG polyT`: three
+bases at full entropy (1.99–2.00 bits, all 64 3-mers present), then a constant
+ACG at 99% per base. `--scrna-umi-position 39_41` matches that exactly, there is
+nothing longer to point at, and no re-run can widen it. Consequences:
+
+- Pass souporcell `--umi_tag UR`; do NOT copy UR into a `UB` tag. souporcell
+  forwards `--umi` to vartrix only when the tag is literally `UB`, and with 64
+  UMI values that caps every cell × locus at 64 and distorts allele ratios.
+  Counting reads is correct; `renamer.py` dedup stays safe, being position-aware.
+- Genes with many molecules per cell are undercounted: ~1% loss at the ~2.8
+  molecules/gene/cell these libraries average, ~13% at 20, ~37% at 64.
+- **Sequencing saturation is inflated**, being 1 − molecules/counted-reads with
+  the short UMI depressing the numerator. Do not conclude "more depth will not
+  help" from saturation alone; confirm with a position-based duplicate rate.
 
 **`-k` is the number of birds in the pool, not the number of libraries.** Where
 a pool was split across several libraries, the same genotypes recur across that
