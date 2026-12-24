@@ -155,4 +155,32 @@ a pool was split across several libraries, the same genotypes recur across that
 arm's libraries, so souporcell clusters must be matched across libraries by
 genotype before counting birds. Note this contradicts the general rule in
 CLAUDE.md that souporcell `assignment` is not comparable across libraries —
-that rule holds for independent dissections, not for a split pool.
+that rule holds for independent dissections, not for a split pool. Get `k` from
+whoever did the dissection; do not infer it from the library count. Run 2 is
+k = 6.
+
+### Where the output goes
+
+Raw souporcell output goes in the **data tree, one directory per library**, as
+`<run root>/<library>/souporcell/` — no k suffix unless several k are run. This
+is the layout `snrna/clustering/snrna_souporcell_clustering.qmd` reads
+(`file.path(base_dir, sample, "souporcell")`), and matching it is what makes
+that notebook's cross-library genotype matching reusable instead of something
+to rewrite. Do not nest it under the `bs download` directories: their
+`<lib>_ds.<hash>` names cannot be reconstructed by a notebook.
+
+Derived assignments go in the **repo, tracked**, beside the notebook that
+writes them — `souporcell_assignments.csv`, as in
+`snrna/clustering/snrna_souporcell_clustering/`. Small CSV summaries stay
+tracked so numbers are checkable without re-running; `.qs2` intermediates
+beside them are ignored by `*.qs2`.
+
+Transfer both ways is initiated from prism:
+`prism/fetch_from_lark.sh` pulls the inputs, `prism/push_to_lark.sh` returns
+the results. Both use `rclone copy`, never `sync`, which would delete whatever
+the other side has that this one does not.
+
+VCF contig naming follows whatever reference the run used — UCSC `chr` names
+here, where the snRNA runs were NCBI `NC_`/`NW_`. The notebook only compares
+variant IDs between VCFs, so this does not break it, but those IDs will not
+join onto anything differently named without translation.
