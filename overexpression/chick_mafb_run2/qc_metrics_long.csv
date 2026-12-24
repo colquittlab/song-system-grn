@@ -1,0 +1,208 @@
+run,library,label,number,arm,construct
+run2,B1,Antisense %,0.082,unresolved,pPIDNB2-based
+run2,B1,Barcoded reads %,0.494,unresolved,pPIDNB2-based
+run2,B1,Exonic %,0.401,unresolved,pPIDNB2-based
+run2,B1,Genes detected,20873,unresolved,pPIDNB2-based
+run2,B1,Input reads,205832026,unresolved,pPIDNB2-based
+run2,B1,Intergenic %,0.118,unresolved,pPIDNB2-based
+run2,B1,Intronic %,0.289,unresolved,pPIDNB2-based
+run2,B1,Low MAPQ %,0.014,unresolved,pPIDNB2-based
+run2,B1,Mapped %,58.18,unresolved,pPIDNB2-based
+run2,B1,Median UMI/cell,837,unresolved,pPIDNB2-based
+run2,B1,Median genes/cell,603,unresolved,pPIDNB2-based
+run2,B1,Mitochondrial %,0.003,unresolved,pPIDNB2-based
+run2,B1,Non-matching barcode %,0.506,unresolved,pPIDNB2-based
+run2,B1,Passing cells,2984,unresolved,pPIDNB2-based
+run2,B1,Q30 %,90.37,unresolved,pPIDNB2-based
+run2,B1,Reads in cells,0.6751,unresolved,pPIDNB2-based
+run2,B1,Saturation,0.93,unresolved,pPIDNB2-based
+run2,B1,Soft-clipped %,5.22,unresolved,pPIDNB2-based
+run2,B1,Total molecules,4968720,unresolved,pPIDNB2-based
+run2,B1,Trimmed bases %,21.97,unresolved,pPIDNB2-based
+run2,B1,Unique barcodes,279107,unresolved,pPIDNB2-based
+run2,B1,Unmapped %,41.82,unresolved,pPIDNB2-based
+run2,B1,Unmapped of barcoded %,0.09,unresolved,pPIDNB2-based
+run2,B2,Antisense %,0.074,unresolved,pPIDNB2-based
+run2,B2,Barcoded reads %,0.442,unresolved,pPIDNB2-based
+run2,B2,Exonic %,0.402,unresolved,pPIDNB2-based
+run2,B2,Genes detected,19370,unresolved,pPIDNB2-based
+run2,B2,Input reads,183360108,unresolved,pPIDNB2-based
+run2,B2,Intergenic %,0.113,unresolved,pPIDNB2-based
+run2,B2,Intronic %,0.269,unresolved,pPIDNB2-based
+run2,B2,Low MAPQ %,0.014,unresolved,pPIDNB2-based
+run2,B2,Mapped %,49.18,unresolved,pPIDNB2-based
+run2,B2,Median UMI/cell,820,unresolved,pPIDNB2-based
+run2,B2,Median genes/cell,595,unresolved,pPIDNB2-based
+run2,B2,Mitochondrial %,0.004,unresolved,pPIDNB2-based
+run2,B2,Non-matching barcode %,0.558,unresolved,pPIDNB2-based
+run2,B2,Passing cells,2098,unresolved,pPIDNB2-based
+run2,B2,Q30 %,90.04,unresolved,pPIDNB2-based
+run2,B2,Reads in cells,0.5936,unresolved,pPIDNB2-based
+run2,B2,Saturation,0.92,unresolved,pPIDNB2-based
+run2,B2,Soft-clipped %,5.18,unresolved,pPIDNB2-based
+run2,B2,Total molecules,4116932,unresolved,pPIDNB2-based
+run2,B2,Trimmed bases %,23.87,unresolved,pPIDNB2-based
+run2,B2,Unique barcodes,295736,unresolved,pPIDNB2-based
+run2,B2,Unmapped %,50.82,unresolved,pPIDNB2-based
+run2,B2,Unmapped of barcoded %,0.121,unresolved,pPIDNB2-based
+run2,B3,Antisense %,0.071,unresolved,pPIDNB2-based
+run2,B3,Barcoded reads %,0.42,unresolved,pPIDNB2-based
+run2,B3,Exonic %,0.421,unresolved,pPIDNB2-based
+run2,B3,Genes detected,20537,unresolved,pPIDNB2-based
+run2,B3,Input reads,267390227,unresolved,pPIDNB2-based
+run2,B3,Intergenic %,0.115,unresolved,pPIDNB2-based
+run2,B3,Intronic %,0.271,unresolved,pPIDNB2-based
+run2,B3,Low MAPQ %,0.015,unresolved,pPIDNB2-based
+run2,B3,Mapped %,47.11,unresolved,pPIDNB2-based
+run2,B3,Median UMI/cell,933,unresolved,pPIDNB2-based
+run2,B3,Median genes/cell,654,unresolved,pPIDNB2-based
+run2,B3,Mitochondrial %,0.003,unresolved,pPIDNB2-based
+run2,B3,Non-matching barcode %,0.58,unresolved,pPIDNB2-based
+run2,B3,Passing cells,2743,unresolved,pPIDNB2-based
+run2,B3,Q30 %,89.38,unresolved,pPIDNB2-based
+run2,B3,Reads in cells,0.669,unresolved,pPIDNB2-based
+run2,B3,Saturation,0.94,unresolved,pPIDNB2-based
+run2,B3,Soft-clipped %,5.69,unresolved,pPIDNB2-based
+run2,B3,Total molecules,5062024,unresolved,pPIDNB2-based
+run2,B3,Trimmed bases %,23.68,unresolved,pPIDNB2-based
+run2,B3,Unique barcodes,328563,unresolved,pPIDNB2-based
+run2,B3,Unmapped %,52.89,unresolved,pPIDNB2-based
+run2,B3,Unmapped of barcoded %,0.101,unresolved,pPIDNB2-based
+run2,B4,Antisense %,0.07,unresolved,pPIDNB2-based
+run2,B4,Barcoded reads %,0.448,unresolved,pPIDNB2-based
+run2,B4,Exonic %,0.399,unresolved,pPIDNB2-based
+run2,B4,Genes detected,20855,unresolved,pPIDNB2-based
+run2,B4,Input reads,194777663,unresolved,pPIDNB2-based
+run2,B4,Intergenic %,0.109,unresolved,pPIDNB2-based
+run2,B4,Intronic %,0.286,unresolved,pPIDNB2-based
+run2,B4,Low MAPQ %,0.015,unresolved,pPIDNB2-based
+run2,B4,Mapped %,49.4,unresolved,pPIDNB2-based
+run2,B4,Median UMI/cell,1051,unresolved,pPIDNB2-based
+run2,B4,Median genes/cell,727,unresolved,pPIDNB2-based
+run2,B4,Mitochondrial %,0.003,unresolved,pPIDNB2-based
+run2,B4,Non-matching barcode %,0.552,unresolved,pPIDNB2-based
+run2,B4,Passing cells,3032,unresolved,pPIDNB2-based
+run2,B4,Q30 %,89.91,unresolved,pPIDNB2-based
+run2,B4,Reads in cells,0.6995,unresolved,pPIDNB2-based
+run2,B4,Saturation,0.91,unresolved,pPIDNB2-based
+run2,B4,Soft-clipped %,5.16,unresolved,pPIDNB2-based
+run2,B4,Total molecules,5655906,unresolved,pPIDNB2-based
+run2,B4,Trimmed bases %,24.29,unresolved,pPIDNB2-based
+run2,B4,Unique barcodes,305578,unresolved,pPIDNB2-based
+run2,B4,Unmapped %,50.6,unresolved,pPIDNB2-based
+run2,B4,Unmapped of barcoded %,0.114,unresolved,pPIDNB2-based
+run2,M2,Antisense %,0.055,unresolved,pPIDNB2-based
+run2,M2,Barcoded reads %,0.534,unresolved,pPIDNB2-based
+run2,M2,Exonic %,0.299,unresolved,pPIDNB2-based
+run2,M2,Genes detected,19048,unresolved,pPIDNB2-based
+run2,M2,Input reads,170004141,unresolved,pPIDNB2-based
+run2,M2,Intergenic %,0.106,unresolved,pPIDNB2-based
+run2,M2,Intronic %,0.421,unresolved,pPIDNB2-based
+run2,M2,Low MAPQ %,0.014,unresolved,pPIDNB2-based
+run2,M2,Mapped %,65.32,unresolved,pPIDNB2-based
+run2,M2,Median UMI/cell,992,unresolved,pPIDNB2-based
+run2,M2,Median genes/cell,614,unresolved,pPIDNB2-based
+run2,M2,Mitochondrial %,0.001,unresolved,pPIDNB2-based
+run2,M2,Non-matching barcode %,0.466,unresolved,pPIDNB2-based
+run2,M2,Passing cells,1750,unresolved,pPIDNB2-based
+run2,M2,Q30 %,92.01,unresolved,pPIDNB2-based
+run2,M2,Reads in cells,0.6697,unresolved,pPIDNB2-based
+run2,M2,Saturation,0.94,unresolved,pPIDNB2-based
+run2,M2,Soft-clipped %,5.27,unresolved,pPIDNB2-based
+run2,M2,Total molecules,4015696,unresolved,pPIDNB2-based
+run2,M2,Trimmed bases %,23.45,unresolved,pPIDNB2-based
+run2,M2,Unique barcodes,250478,unresolved,pPIDNB2-based
+run2,M2,Unmapped %,34.68,unresolved,pPIDNB2-based
+run2,M2,Unmapped of barcoded %,0.1,unresolved,pPIDNB2-based
+run2,M3,Antisense %,0.069,unresolved,pPIDNB2-based
+run2,M3,Barcoded reads %,0.549,unresolved,pPIDNB2-based
+run2,M3,Exonic %,0.324,unresolved,pPIDNB2-based
+run2,M3,Genes detected,19662,unresolved,pPIDNB2-based
+run2,M3,Input reads,166228465,unresolved,pPIDNB2-based
+run2,M3,Intergenic %,0.115,unresolved,pPIDNB2-based
+run2,M3,Intronic %,0.39,unresolved,pPIDNB2-based
+run2,M3,Low MAPQ %,0.013,unresolved,pPIDNB2-based
+run2,M3,Mapped %,62.86,unresolved,pPIDNB2-based
+run2,M3,Median UMI/cell,1169,unresolved,pPIDNB2-based
+run2,M3,Median genes/cell,705,unresolved,pPIDNB2-based
+run2,M3,Mitochondrial %,0.001,unresolved,pPIDNB2-based
+run2,M3,Non-matching barcode %,0.451,unresolved,pPIDNB2-based
+run2,M3,Passing cells,1617,unresolved,pPIDNB2-based
+run2,M3,Q30 %,90.23,unresolved,pPIDNB2-based
+run2,M3,Reads in cells,0.6843,unresolved,pPIDNB2-based
+run2,M3,Saturation,0.93,unresolved,pPIDNB2-based
+run2,M3,Soft-clipped %,4.25,unresolved,pPIDNB2-based
+run2,M3,Total molecules,4274153,unresolved,pPIDNB2-based
+run2,M3,Trimmed bases %,21.47,unresolved,pPIDNB2-based
+run2,M3,Unique barcodes,275173,unresolved,pPIDNB2-based
+run2,M3,Unmapped %,37.14,unresolved,pPIDNB2-based
+run2,M3,Unmapped of barcoded %,0.083,unresolved,pPIDNB2-based
+run2,M4,Antisense %,0.057,unresolved,pPIDNB2-based
+run2,M4,Barcoded reads %,0.391,unresolved,pPIDNB2-based
+run2,M4,Exonic %,0.308,unresolved,pPIDNB2-based
+run2,M4,Genes detected,19427,unresolved,pPIDNB2-based
+run2,M4,Input reads,163245877,unresolved,pPIDNB2-based
+run2,M4,Intergenic %,0.109,unresolved,pPIDNB2-based
+run2,M4,Intronic %,0.402,unresolved,pPIDNB2-based
+run2,M4,Low MAPQ %,0.015,unresolved,pPIDNB2-based
+run2,M4,Mapped %,45.83,unresolved,pPIDNB2-based
+run2,M4,Median UMI/cell,1187,unresolved,pPIDNB2-based
+run2,M4,Median genes/cell,716,unresolved,pPIDNB2-based
+run2,M4,Mitochondrial %,0.001,unresolved,pPIDNB2-based
+run2,M4,Non-matching barcode %,0.609,unresolved,pPIDNB2-based
+run2,M4,Passing cells,1948,unresolved,pPIDNB2-based
+run2,M4,Q30 %,89.68,unresolved,pPIDNB2-based
+run2,M4,Reads in cells,0.6714,unresolved,pPIDNB2-based
+run2,M4,Saturation,0.89,unresolved,pPIDNB2-based
+run2,M4,Soft-clipped %,5.93,unresolved,pPIDNB2-based
+run2,M4,Total molecules,5151357,unresolved,pPIDNB2-based
+run2,M4,Trimmed bases %,24.49,unresolved,pPIDNB2-based
+run2,M4,Unique barcodes,311502,unresolved,pPIDNB2-based
+run2,M4,Unmapped %,54.17,unresolved,pPIDNB2-based
+run2,M4,Unmapped of barcoded %,0.103,unresolved,pPIDNB2-based
+run1,MAFBn,Antisense %,0.037,run1,NA
+run1,MAFBn,Barcoded reads %,0.812,run1,NA
+run1,MAFBn,Exonic %,0.448,run1,NA
+run1,MAFBn,Genes detected,20792,run1,NA
+run1,MAFBn,Input reads,147821369,run1,NA
+run1,MAFBn,Intergenic %,0.145,run1,NA
+run1,MAFBn,Intronic %,0.326,run1,NA
+run1,MAFBn,Low MAPQ %,0.036,run1,NA
+run1,MAFBn,Mapped %,87.45,run1,NA
+run1,MAFBn,Median UMI/cell,4459,run1,NA
+run1,MAFBn,Median genes/cell,1988,run1,NA
+run1,MAFBn,Median reads/cell,47454,run1,NA
+run1,MAFBn,Mitochondrial %,0.003,run1,NA
+run1,MAFBn,Non-matching barcode %,0.188,run1,NA
+run1,MAFBn,Passing cells,1039,run1,NA
+run1,MAFBn,Q30 %,90.86,run1,NA
+run1,MAFBn,Reads in cells,0.5813,run1,NA
+run1,MAFBn,Saturation,0.87,run1,NA
+run1,MAFBn,Soft-clipped %,9.83,run1,NA
+run1,MAFBn,Total molecules,11871028,run1,NA
+run1,MAFBn,Trimmed bases %,13.43,run1,NA
+run1,MAFBn,Unique barcodes,405782,run1,NA
+run1,MAFBn,Unmapped %,12.55,run1,NA
+run1,MAFBp,Antisense %,0.036,run1,NA
+run1,MAFBp,Barcoded reads %,0.837,run1,NA
+run1,MAFBp,Exonic %,0.419,run1,NA
+run1,MAFBp,Genes detected,20952,run1,NA
+run1,MAFBp,Input reads,165779674,run1,NA
+run1,MAFBp,Intergenic %,0.168,run1,NA
+run1,MAFBp,Intronic %,0.337,run1,NA
+run1,MAFBp,Low MAPQ %,0.033,run1,NA
+run1,MAFBp,Mapped %,88.65,run1,NA
+run1,MAFBp,Median UMI/cell,4603,run1,NA
+run1,MAFBp,Median genes/cell,1976,run1,NA
+run1,MAFBp,Median reads/cell,50681,run1,NA
+run1,MAFBp,Mitochondrial %,0.002,run1,NA
+run1,MAFBp,Non-matching barcode %,0.163,run1,NA
+run1,MAFBp,Passing cells,1281,run1,NA
+run1,MAFBp,Q30 %,90.89,run1,NA
+run1,MAFBp,Reads in cells,0.5785,run1,NA
+run1,MAFBp,Saturation,0.87,run1,NA
+run1,MAFBp,Soft-clipped %,8.76,run1,NA
+run1,MAFBp,Total molecules,13150526,run1,NA
+run1,MAFBp,Trimmed bases %,13.45,run1,NA
+run1,MAFBp,Unique barcodes,433357,run1,NA
+run1,MAFBp,Unmapped %,11.35,run1,NA

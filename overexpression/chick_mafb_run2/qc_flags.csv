@@ -1,0 +1,50 @@
+library,arm,label,number,run1,ratio
+B1,unresolved,Barcoded reads %,0.494,0.8245,0.5991510006064281
+B2,unresolved,Barcoded reads %,0.442,0.8245,0.5360824742268041
+B3,unresolved,Barcoded reads %,0.42,0.8245,0.509399636143117
+B4,unresolved,Barcoded reads %,0.448,0.8245,0.5433596118859915
+M2,unresolved,Barcoded reads %,0.534,0.8245,0.6476652516676774
+M3,unresolved,Barcoded reads %,0.549,0.8245,0.6658580958156459
+M4,unresolved,Barcoded reads %,0.391,0.8245,0.4742268041237114
+M2,unresolved,Exonic %,0.299,0.4335,0.6897347174163783
+B1,unresolved,Mapped %,58.18,88.05000000000001,0.6607609312890402
+B2,unresolved,Mapped %,49.18,88.05000000000001,0.5585462805224304
+B3,unresolved,Mapped %,47.11,88.05000000000001,0.53503691084611
+B4,unresolved,Mapped %,49.4,88.05000000000001,0.561044860874503
+M4,unresolved,Mapped %,45.83,88.05000000000001,0.5204997160704145
+B1,unresolved,Median UMI/cell,837,4531,0.18472743323769586
+B2,unresolved,Median UMI/cell,820,4531,0.1809755020966674
+B3,unresolved,Median UMI/cell,933,4531,0.20591480909291549
+B4,unresolved,Median UMI/cell,1051,4531,0.23195762524828956
+M2,unresolved,Median UMI/cell,992,4531,0.21893621717060252
+M3,unresolved,Median UMI/cell,1169,4531,0.2580004414036636
+M4,unresolved,Median UMI/cell,1187,4531,0.26197307437651735
+B1,unresolved,Median genes/cell,603,1982,0.30423814328960647
+B2,unresolved,Median genes/cell,595,1982,0.3002018163471241
+B3,unresolved,Median genes/cell,654,1982,0.32996972754793136
+B4,unresolved,Median genes/cell,727,1982,0.36680121089808276
+M2,unresolved,Median genes/cell,614,1982,0.30978809283551967
+M3,unresolved,Median genes/cell,705,1982,0.3557013118062563
+M4,unresolved,Median genes/cell,716,1982,0.3612512613521695
+B2,unresolved,Mitochondrial %,0.004,0.0025,1.6
+B1,unresolved,Non-matching barcode %,0.506,0.1755,2.8831908831908835
+B2,unresolved,Non-matching barcode %,0.558,0.1755,3.17948717948718
+B3,unresolved,Non-matching barcode %,0.58,0.1755,3.304843304843305
+B4,unresolved,Non-matching barcode %,0.552,0.1755,3.1452991452991457
+M2,unresolved,Non-matching barcode %,0.466,0.1755,2.6552706552706558
+M3,unresolved,Non-matching barcode %,0.451,0.1755,2.56980056980057
+M4,unresolved,Non-matching barcode %,0.609,0.1755,3.47008547008547
+B1,unresolved,Trimmed bases %,21.97,13.44,1.634672619047619
+B2,unresolved,Trimmed bases %,23.87,13.44,1.7760416666666667
+B3,unresolved,Trimmed bases %,23.68,13.44,1.7619047619047619
+B4,unresolved,Trimmed bases %,24.29,13.44,1.8072916666666667
+M2,unresolved,Trimmed bases %,23.45,13.44,1.7447916666666667
+M3,unresolved,Trimmed bases %,21.47,13.44,1.5974702380952381
+M4,unresolved,Trimmed bases %,24.49,13.44,1.822172619047619
+B1,unresolved,Unmapped %,41.82,11.95,3.4995815899581593
+B2,unresolved,Unmapped %,50.82,11.95,4.252719665271967
+B3,unresolved,Unmapped %,52.89,11.95,4.425941422594143
+B4,unresolved,Unmapped %,50.6,11.95,4.2343096234309625
+M2,unresolved,Unmapped %,34.68,11.95,2.9020920502092054
+M3,unresolved,Unmapped %,37.14,11.95,3.1079497907949794
+M4,unresolved,Unmapped %,54.17,11.95,4.53305439330544

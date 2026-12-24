@@ -1,0 +1,8 @@
+library,arm,construct,pool,notes
+B1,control,pPIDNB2 (mScarlet + H2B-mNeonGreen),pool_B,
+B2,control,pPIDNB2 (mScarlet + H2B-mNeonGreen),pool_B,poor RNA quality noted at prep
+B3,control,pPIDNB2 (mScarlet + H2B-mNeonGreen),pool_B,
+B4,control,pPIDNB2 (mScarlet + H2B-mNeonGreen),pool_B,
+M2,MAFB,MAFB (Bengalese finch) + pPIDNB2 elements,pool_M,
+M3,MAFB,MAFB (Bengalese finch) + pPIDNB2 elements,pool_M,
+M4,MAFB,MAFB (Bengalese finch) + pPIDNB2 elements,pool_M,
