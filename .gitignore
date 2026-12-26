@@ -56,3 +56,7 @@ tables/output/
 
 # FOSL2 identity tests (multiome/analysis/fosl2_identity/): regenerated outputs
 multiome/analysis/fosl2_identity/output/
+
+# PIPseq/DRAGEN run logs (overexpression/<run>/logs/): bs CLI output and the
+# launch record, regenerated. The appsession IDs that matter live in run.conf.
+overexpression/*/logs/
