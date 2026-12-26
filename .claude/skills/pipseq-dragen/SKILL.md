@@ -182,10 +182,20 @@ writes them — `souporcell_assignments.csv`, as in
 tracked so numbers are checkable without re-running; `.qs2` intermediates
 beside them are ignored by `*.qs2`.
 
-Transfer both ways is initiated from prism:
-`prism/fetch_from_lark.sh` pulls the inputs, `prism/push_to_lark.sh` returns
-the results. Both use `rclone copy`, never `sync`, which would delete whatever
-the other side has that this one does not.
+Everything on prism is driven from `overexpression/<run>/prism/`, in order:
+`fetch_from_lark.sh` pulls the inputs, `submit_souporcell.sh` runs one SLURM
+array task per (library, k), `push_to_lark.sh` returns the results. Both
+transfers use `rclone copy`, never `sync`, which would delete whatever the
+other side has that this one does not.
+
+**Submit several k in one array, not k alone.** k is the one souporcell
+parameter that cannot be checked beforehand, and re-running means a second
+queue wait on a 48-core node. The previous MAFB-OE run
+(`/hdd/brad/pipseq/260413_finch_mafb`) ran every library at both 5 and 6 and
+chose per arm afterwards; run 2 defaults to 5, 6, 7. The neighbours are what
+distinguish "k is right" from "k is what we asked for": at k+1 the extra
+cluster should match nothing in the other libraries, and at k−1 two birds
+should merge.
 
 VCF contig naming follows whatever reference the run used — UCSC `chr` names
 here, where the snRNA runs were NCBI `NC_`/`NW_`. The notebook only compares
