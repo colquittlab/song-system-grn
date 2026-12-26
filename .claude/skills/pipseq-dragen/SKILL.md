@@ -162,12 +162,19 @@ k = 6.
 ### Where the output goes
 
 Raw souporcell output goes in the **data tree, one directory per library**, as
-`<run root>/<library>/souporcell/` — no k suffix unless several k are run. This
-is the layout `snrna/clustering/snrna_souporcell_clustering.qmd` reads
-(`file.path(base_dir, sample, "souporcell")`), and matching it is what makes
-that notebook's cross-library genotype matching reusable instead of something
-to rewrite. Do not nest it under the `bs download` directories: their
-`<lib>_ds.<hash>` names cannot be reconstructed by a notebook.
+`<run root>/<library>/souporcell_<k>/` — `souporcell_6` for run 2. The k suffix
+is the lab's convention (`20240821_dev_full1` has `<sample>/souporcell_6`
+throughout) and it is what lets a re-run at another k land beside the first
+rather than overwrite it. Do not nest any of it under the `bs download`
+directories: their `<lib>_ds.<hash>` names cannot be reconstructed by a
+notebook.
+
+One run predates the convention: `snrna/clustering/snrna_souporcell_clustering.qmd`
+reads a bare `file.path(base_dir, sample, "souporcell")`, because that dataset
+had a single k. Pointed at a k-suffixed run it needs the suffix or a glob over
+`souporcell_*` — a small change, and worth making rather than renaming the
+data, because that notebook's cross-library genotype matching is the part this
+split-pool design needs.
 
 Derived assignments go in the **repo, tracked**, beside the notebook that
 writes them — `souporcell_assignments.csv`, as in
